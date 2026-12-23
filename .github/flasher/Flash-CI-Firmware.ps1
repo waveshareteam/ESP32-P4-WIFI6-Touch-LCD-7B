@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$Port = '', [switch]$ListOnly, [switch]$SelfTest)
+param([string]$Port = '', [switch]$ListOnly, [switch]$SelfTest, [switch]$Matrix)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -7,7 +7,7 @@ $Repo = 'waveshareteam/ESP32-P4-WIFI6-Touch-LCD-7B'
 $Board = 'ESP32-P4-WIFI6-Touch-LCD-7B'
 $FlashLimit = 32MB
 $DefaultStartIndex = 1
-$RepoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$RepoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $Product = Get-Content -Raw (Join-Path $RepoRoot '.github/product.json') | ConvertFrom-Json
 $Specs = @(
     '00_board_check','01_how_to_create_project','02_hello_world','03_i2c_tools','04_sdmmc',
@@ -23,6 +23,31 @@ foreach ($name in $Specs) {
             $Items += [pscustomobject]@{ Index=$Items.Count+1; Workflow='flasher.yml'; Artifact="firmware-esp-idf-$name-$version-$config-rev3_x"; Framework='esp-idf'; Version=$version; ConfigId=$config; Profile='rev3_x'; SourceProject="examples/esp-idf/$name" }
         }
     }
+}
+if ($Matrix) {
+    $entries = foreach ($item in $Items) {
+        $defaults = switch ($item.ConfigId) {
+            'default' { '' }
+            'format_on_mount_failure' { 'sdkconfig.ci' }
+            default { "sdkconfig.ci.$($item.ConfigId)" }
+        }
+        if ($defaults -and -not (Test-Path (Join-Path $RepoRoot "$($item.SourceProject)/$defaults"))) {
+            throw "Missing $defaults for $($item.SourceProject)"
+        }
+        [ordered]@{
+            project = $item.SourceProject
+            idf = $item.Version
+            config = $item.ConfigId
+            defaults = $defaults
+            artifact = $item.Artifact
+            board = $Product.board_manager.board
+        }
+    }
+    if ($env:GITHUB_EVENT_NAME -and $env:GITHUB_EVENT_NAME -ne 'workflow_dispatch') {
+        $entries = @($entries | Where-Object { $_.config -ne 'default' })
+    }
+    @{include = @($entries)} | ConvertTo-Json -Compress -Depth 4
+    return
 }
 function Test-Port([string]$Value) { return $Value -match '^COM\d+$' }
 function Test-RelativePackagePath([string]$Root, [string]$Relative) {
@@ -68,7 +93,8 @@ if ($SelfTest) {
     $counts = @{}; foreach ($item in $Items) { $counts[$item.SourceProject] = 1 + [int]$counts[$item.SourceProject] }
     $regularExamplePairs=@($counts.GetEnumerator()|Where-Object {$_.Key -like 'examples/esp-idf/*' -and $_.Value -eq 1})
     if ($counts['examples/esp-idf/04_sdmmc'] -ne 2 -or $counts['examples/esp-idf/12_usb_extend_screen'] -ne 5 -or $regularExamplePairs.Count -ne 16) { throw 'Self-test configuration cardinality failed.' }
-    if ((Test-RelativePackagePath 'C:\package' '..\escape.bin') -or (Test-RelativePackagePath 'C:\package' 'C:\escape.bin') -or -not (Test-RelativePackagePath 'C:\package' 'bin\app.bin')) { throw 'Self-test safe-path contract failed.' }
+    $pathRoot = Join-Path $RepoRoot 'package'
+    if ((Test-RelativePackagePath $pathRoot '..\escape.bin') -or (Test-RelativePackagePath $pathRoot $RepoRoot) -or -not (Test-RelativePackagePath $pathRoot 'bin\app.bin')) { throw 'Self-test safe-path contract failed.' }
     $reset = Get-StateForFinalSha ([pscustomobject]@{FinalSha='old';CurrentIndex=2;ConfirmedIndexes=@(1)}) 'new' ''
     if ($reset.CurrentIndex -ne 1 -or @($reset.ConfirmedIndexes).Count -ne 0) { throw 'Self-test SHA state reset failed.' }
     if((Get-ChipRevisionCode 'Chip is ESP32-P4 (revision v1.3)') -ne 103 -or (Get-ChipRevisionCode 'ESP32-P4 revision v1.10') -ne 110 -or (Get-ChipRevisionCode 'ESP32-P4 revision v3.0') -ne 300){throw 'Self-test revision parser failed.'}
@@ -76,7 +102,7 @@ if ($SelfTest) {
     foreach($case in @(@('rev1_3','ESP32-P4 revision v3.0'),@('rev3_x','ESP32-P4 revision v1.3'),@('rev1_3','ESP32-P4 revision unknown'))){try{Assert-ProfileMatchesChip $case[0] $case[1]|Out-Null}catch{continue};throw 'Self-test profile mismatch or malformed revision failed.'}
     $testRoot=Join-Path ([IO.Path]::GetTempPath()) ("waveshare-flasher-selftest-"+[guid]::NewGuid().ToString('N'));$packageDir=Join-Path $testRoot 'package';New-Item -ItemType Directory -Path (Join-Path $packageDir 'bin') -Force|Out-Null
     try {
-        $bin=Join-Path $packageDir 'bin\\app.bin';[IO.File]::WriteAllBytes($bin,[byte[]](1,2,3));$sha=Get-FileSha256 $bin;$item=[pscustomobject]@{Version='v6.1.1';ConfigId='default';Profile='rev1_3';SourceProject='examples/esp-idf/00_board_check'};$finalSha='a'*40
+        $bin=Join-Path $packageDir 'bin\\app.bin';[IO.File]::WriteAllBytes($bin,[byte[]](1,2,3));$sha=Get-FileSha256 $bin;$item=[pscustomobject]@{Version=$Product.esp_idf.versions[0];ConfigId='default';Profile='rev1_3';SourceProject='examples/esp-idf/00_board_check'};$finalSha='a'*40
         $manifest=[ordered]@{schema_version=2;board=$Board;chip='esp32p4';framework='esp-idf';framework_version=$item.Version;config_id=$item.ConfigId;profile=$item.Profile;source_project=$item.SourceProject;git_sha=$finalSha;flash=[ordered]@{baud=921600;size_bytes=$FlashLimit};files=@([ordered]@{archive_path='bin/app.bin';sha256=$sha;size=3;offset='0x10000'})}
         $writeManifest={param($value) $value|ConvertTo-Json -Depth 6|Set-Content -LiteralPath (Join-Path $packageDir 'manifest.json') -Encoding utf8}
         & $writeManifest $manifest;$plan=Test-PackageManifest $packageDir $item $finalSha;if(@($plan).Count -ne 1){throw 'Self-test valid package manifest failed.'}

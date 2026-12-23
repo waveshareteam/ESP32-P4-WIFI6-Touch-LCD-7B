@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "releases"))
+sys.path.insert(0, str(ROOT / ".github/flasher"))
 import package_firmware as package  # noqa: E402
 
 
