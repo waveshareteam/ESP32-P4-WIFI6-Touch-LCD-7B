@@ -2,7 +2,7 @@
 
 [English](ESP32P4_REVISION_CONFIG.md)
 
-仓库在 [`config/`](../config/) 中只保留两个机器可读的 ESP32-P4 硅片 profile。纳入
+仓库在 [`examples/config/`](../examples/config/) 中只保留两个机器可读的 ESP32-P4 硅片 profile。纳入
 矩阵的 18 个 ESP-IDF 示例默认使用 `rev3_x`，其中包括 LVGL 9 的 Brookesia phone
 示例。ESP-IDF 的最小芯片版本选项以 1.0 为粒度，因此 rev1.3 系列使用
 `REV_MIN_100`，并不表示最小值精确为 1.3。
@@ -18,24 +18,18 @@
 P4 预编译库实际写入 `REV_MIN_FULL=301`。因此编译通过不能证明恰好 v3.0 的样片能够
 启动该库，烧录前仍需确认实际硅片。
 
-两个 profile 的固件不能混用。ESP-IDF CI 检查已解析的 `sdkconfig`，而不只检查
-defaults 文件名。手动构建 rev1.3 时，可把 `config/esp32p4_rev1_3.defaults` 追加在
-项目 defaults 之后；后加载的 profile 会解析为 pre-v3 与 `REV_MIN_100`。
+不同芯片版本的固件不能混用。请在干净的示例目录中选板，再按下方命令构建 Rev1.3 配置。
 
-两个 profile 的屏幕几何与链路时序均为 1024 x 600、52 MHz DPI、双 DSI lane 且每
-lane 1000 Mbit/s。随硅片版本变化的是 PHY 时钟源：ESP-IDF 为 pre-v3 构建选择
-legacy PLL_F20M，为 Rev3.x 构建选择默认 XTAL。Arduino DSI 驱动将 `phy_clk_src`
-保持为官方的 revision-aware 零值，由 `Chip Variant` 选中的预编译库在编译时做出
-相同选择；这不是运行时硅片探测。
+```bash
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
+SDKCONFIG_DEFAULTS="../../config/esp32p4_rev1_3.defaults" idf.py set-target esp32p4 build
+```
 
-使用 performance 优化的示例 defaults 会把 bootloader 日志降为 `WARN`，使 Rev3.x
-QIO bootloader 保持在默认 `0x8000` 分区表之前的 `0x6000` 空间内；这只改变
-bootloader 日志详细程度，不改变应用日志级别或分区布局。
+LVGL 示例和 Arduino 使用双通道 DSI，每通道 1000 Mbit/s，像素时钟为 52 MHz。RGB888 彩条示例沿用 EK79007 驱动的 900 Mbit/s。驱动按编译时选定的芯片修订版选择 DSI PHY 时钟。
 
-硅片版本不能证明 PCB/电气版本或硬件运行。本次提交不包含本地原理图，板级 glue
-继续使用已发布的 BSP/应用边界。编译结果不等同于屏幕、触摸、RS485 或 CAN HIL。
+普通示例的分区表位于 `0x8000`，出厂工程的分区表位于 `0x9000`。两者的引导程序、分区表和应用镜像不能混用。
 
-两个 Brookesia profile 使用相同的分区布局：分区表位于 `0x9000`；生成后的
+出厂工程分区表位于 `0x9000`；生成后的
 `nvsfactory` 位于 `0xa000`，`nvs` 位于 `0x3c000`，`otadata` 位于 `0x10e000`，
 `phy_init` 位于 `0x110000`，语音模型位于 `0x111000`，固定的 8 MiB factory app
 位于 `0x200000`，6 MiB 存储位于 `0xa00000`。请保持 `partitions.csv`、解析后的

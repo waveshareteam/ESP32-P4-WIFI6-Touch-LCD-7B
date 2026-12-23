@@ -69,7 +69,6 @@ SD-card, audio, Wi-Fi, RS485, and CAN/TWAI sketches. See the
 [Arduino README](arduino/README.md) for the required board menu settings and
 field-bus wiring.
 
-For task-based ESP-IDF guidance, see [../docs/EXAMPLES_GUIDE.md](../docs/EXAMPLES_GUIDE.md).
 
 Generated outputs (`build/`, `managed_components/`, `dependencies.lock`, and
 local `sdkconfig`) are ignored and should not be committed.

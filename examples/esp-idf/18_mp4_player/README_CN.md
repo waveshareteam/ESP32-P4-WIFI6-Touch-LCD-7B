@@ -2,5 +2,4 @@
 
 [简体中文](README_ZH.md) | [English](README.md)
 
-本页为既有公开链接保留。最新的简体中文说明请参阅
-[`README_ZH.md`](README_ZH.md)。
+本页保留旧链接，请使用上方入口查看最新说明。

@@ -17,5 +17,29 @@
   },
   "board_manager": {
     "board": "esp32_p4_wifi6_touch_lcd_7b"
+  },
+  "overrides": {
+    "markdown_audit": {
+      "classification_rules": [
+        {
+          "category": "first_party_customer",
+          "patterns": [
+            "examples/factory/components/Camera/config/README*.md",
+            "examples/factory/components/HardwareApps/README*.md"
+          ]
+        },
+        {
+          "category": "embedded_upstream",
+          "patterns": [
+            "examples/esp-idf/12_usb_extend_screen/windows_driver/README*.md",
+            "examples/esp-idf/18_mp4_player/components/esp_extractor/README.md"
+          ]
+        }
+      ],
+      "pair_exempt_patterns": [
+        "README_CN.md",
+        "examples/esp-idf/*/README_CN.md"
+      ]
+    }
   }
 }
