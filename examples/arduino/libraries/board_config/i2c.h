@@ -19,9 +19,11 @@
 #include "driver/i2c_master.h"    // ESP32 I2C master driver library
 #include "esp_log.h"        // ESP32 logging library for debugging
 
+#include "lcd7b_pins.h"
+
 // Define the SDA (data) and SCL (clock) pins for I2C communication
-#define EXAMPLE_I2C_MASTER_SDA GPIO_NUM_7  // SDA pin
-#define EXAMPLE_I2C_MASTER_SCL GPIO_NUM_8  // SCL pin
+#define EXAMPLE_I2C_MASTER_SDA lcd7b::sda  // SDA pin
+#define EXAMPLE_I2C_MASTER_SCL lcd7b::scl  // SCL pin
 
 // Define the I2C frequency (400 kHz)
 #define EXAMPLE_I2C_MASTER_FREQUENCY (400 * 1000)  // I2C speed

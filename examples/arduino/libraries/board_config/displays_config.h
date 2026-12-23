@@ -5,6 +5,7 @@
 
 #include <Arduino_GFX_Library.h>
 #include "i2c.h"
+#include "lcd7b_pins.h"
 
 struct DisplayConfig {
   const char *name;
@@ -33,9 +34,9 @@ struct DisplayConfig {
   int8_t lcd_rst;
 };
 
-// The 7B backlight is active low. Match the BSP's 5 kHz, 10-bit inverted
+// The 7B backlight is active low. Use the board's 5 kHz, 10-bit inverted
 // LEDC output so a duty of 1023 produces full brightness.
-#define LCD7B_BACKLIGHT_PIN ((int8_t)32)
+#define LCD7B_BACKLIGHT_PIN lcd7b::backlight
 #define LCD7B_BACKLIGHT_FREQ 5000
 #define LCD7B_BACKLIGHT_RES 10
 
@@ -55,7 +56,7 @@ inline bool display_cfg_backlight(bool on) {
 }
 
 // EK79007 1024x600 2-lane MIPI-DSI initialization. This follows the board
-// BSP: set the 2-lane pad control, apply the vendor registers, then sleep out.
+// profile. Set the 2-lane pad control, apply the vendor registers, then sleep out.
 static const lcd_init_cmd_t vendor_specific_init_default[] = {
   {0xB2, (uint8_t[]){0x10}, 1, 0},
   {0x80, (uint8_t[]){0x8B}, 1, 0},
@@ -68,7 +69,7 @@ static const lcd_init_cmd_t vendor_specific_init_default[] = {
   {0x11, nullptr, 0, 120},
 };
 
-// 7-inch LCD profile from waveshare/esp32_p4_wifi6_touch_lcd_7b:
+// 7-inch LCD profile from waveshare_boards 0.3.9:
 // 1024x600 at 60 Hz, 52 MHz DPI clock and two DSI lanes at 1 Gbps.
 const DisplayConfig SCREEN_DEFAULT = {
   .name = "LCD7B-DSI",
@@ -84,13 +85,13 @@ const DisplayConfig SCREEN_DEFAULT = {
   .height = 600,
   .rotation = 0,
   .auto_flush = true,
-  .rst_pin = 33,
+  .rst_pin = lcd7b::panel_reset,
   .init_cmds = vendor_specific_init_default,
   .init_cmds_size = sizeof(vendor_specific_init_default) / sizeof(lcd_init_cmd_t),
-  .i2c_sda_pin = 7,
-  .i2c_scl_pin = 8,
+  .i2c_sda_pin = lcd7b::sda,
+  .i2c_scl_pin = lcd7b::scl,
   .i2c_clock_speed = 100000,
-  .lcd_rst = 33,
+  .lcd_rst = lcd7b::panel_reset,
 };
 
 inline const DisplayConfig &display_cfg = SCREEN_DEFAULT;

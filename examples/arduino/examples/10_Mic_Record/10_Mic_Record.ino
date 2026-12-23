@@ -9,16 +9,12 @@
  * DIN=GPIO11.
  */
 #include <Arduino.h>
+#include <lcd7b_pins.h>
 #include <Wire.h>
 #include <driver/i2s.h>
 #include <math.h>
 #include "es7210.h"
 #include "audio_hal.h"
-
-#define PIN_I2S_MCLK 13
-#define PIN_I2S_BCLK 12
-#define PIN_I2S_LRCK 10
-#define PIN_I2S_DIN  11
 
 #define SAMPLE_RATE      16000
 #define FRAME_LENGTH_MS  30
@@ -54,7 +50,7 @@ esp_err_t es7210_codec_init(void) {
 void setup() {
   Serial.begin(115200);
   delay(200);
-  Wire.begin(7, 8, 100000);
+  Wire.begin(lcd7b::sda, lcd7b::scl, 100000);
 
   i2s_config_t i2s_config = {
     .mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_RX),
@@ -72,11 +68,11 @@ void setup() {
     .bits_per_chan = I2S_BITS_PER_CHAN_16BIT,
   };
   i2s_pin_config_t pin_config = {
-    .mck_io_num = PIN_I2S_MCLK,
-    .bck_io_num = PIN_I2S_BCLK,
-    .ws_io_num = PIN_I2S_LRCK,
+    .mck_io_num = lcd7b::mclk,
+    .bck_io_num = lcd7b::bclk,
+    .ws_io_num = lcd7b::lrck,
     .data_out_num = -1,
-    .data_in_num = PIN_I2S_DIN,
+    .data_in_num = lcd7b::din,
   };
   esp_err_t ret = i2s_driver_install(I2S_CH, &i2s_config, 0, NULL);
   if (ret != ESP_OK) {
