@@ -11,15 +11,15 @@ dependencies:
     version: ^1
 
   lvgl/lvgl:
-    version: ">=8"
+    version: "==9.5.0"
     public: true
 
   espressif/esp_lcd_ek79007:
-    # 2.0.x natively supports the IDF 6 MIPI/DMA2D layout and declares IDF >=5.3; this exact pin keeps the dual matrix reproducible.
+    # 2.0.x natively supports the IDF 6 MIPI/DMA2D layout and declares IDF >=5.3.
     version: "==2.0.2~1"
 
   espressif/esp_lcd_touch:
-    # Keep the custom USB/LVGL touch bridge reproducible on both supported IDF lines.
+    # Keep the custom USB/LVGL touch bridge reproducible.
     version: "==1.2.1"
     public: true
 

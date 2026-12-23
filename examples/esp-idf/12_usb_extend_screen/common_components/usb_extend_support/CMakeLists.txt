@@ -24,11 +24,9 @@ idf_component_register(
     PRIV_REQUIRES esp_timer spiffs fatfs esp_psram esp_mm heap esp_hw_support esp_common
 )
 
-if(CONFIG_BSP_DISPLAY_LVGL_VERSION_V9)
-    if (CONFIG_LV_OS_CUSTOM)
-        idf_component_get_property(lvgl_lib lvgl__lvgl COMPONENT_LIB)
-        target_link_libraries(${lvgl_lib} PUBLIC ${COMPONENT_LIB})
-    endif()
+if(CONFIG_LV_OS_CUSTOM)
+    idf_component_get_property(lvgl_lib lvgl__lvgl COMPONENT_LIB)
+    target_link_libraries(${lvgl_lib} PUBLIC ${COMPONENT_LIB})
 endif()
 
 target_compile_options(
