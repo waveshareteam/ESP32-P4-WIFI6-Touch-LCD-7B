@@ -8,6 +8,7 @@ $Board = 'ESP32-P4-WIFI6-Touch-LCD-7B'
 $FlashLimit = 32MB
 $DefaultStartIndex = 1
 $RepoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$Product = Get-Content -Raw (Join-Path $RepoRoot '.github/product.json') | ConvertFrom-Json
 $Specs = @(
     '00_board_check','01_how_to_create_project','02_hello_world','03_i2c_tools','04_sdmmc',
     '05_wifistation','06_i2s_codec','07_color_panel','08_lvgl_display_panel','09_lvgl_demo_v9','11_esp_brookesia_phone','12_usb_extend_screen','13_rs485_test',
@@ -17,9 +18,9 @@ $ExcludedSpecs = @()
 $Items = @()
 foreach ($name in $Specs) {
     $configs = if ($name -eq '04_sdmmc') { @('default','format_on_mount_failure') } elseif ($name -eq '12_usb_extend_screen') { @('default','esp32_p4_function_ev_board','no_hid_uac','without_hid','without_uac') } else { @('default') }
-    foreach ($version in @('v5.5.5','v6.0.2')) {
+    foreach ($version in $Product.esp_idf.versions) {
         foreach ($config in $configs) {
-            $Items += [pscustomobject]@{ Index=$Items.Count+1; Workflow='esp-idf-examples.yml'; Artifact="firmware-esp-idf-$name-$version-$config-rev3_x"; Framework='esp-idf'; Version=$version; ConfigId=$config; Profile='rev3_x'; SourceProject="examples/esp-idf/$name" }
+            $Items += [pscustomobject]@{ Index=$Items.Count+1; Workflow='flasher.yml'; Artifact="firmware-esp-idf-$name-$version-$config-rev3_x"; Framework='esp-idf'; Version=$version; ConfigId=$config; Profile='rev3_x'; SourceProject="examples/esp-idf/$name" }
         }
     }
 }
@@ -51,7 +52,7 @@ function Get-StateForFinalSha($Saved, [string]$Sha, [string]$DefaultPort) {
 
 if ($SelfTest) {
     $profileMismatches = @($Items | Where-Object { $_.Profile -ne 'rev3_x' -or $_.Artifact -notmatch '-rev3_x$' })
-    if ($Items.Count -ne 46 -or @($Items.Artifact | Sort-Object -Unique).Count -ne 46 -or $profileMismatches.Count -ne 0) { throw 'Self-test item contract failed.' }
+    if ($Items.Count -ne 23 -or @($Items.Artifact | Sort-Object -Unique).Count -ne 23 -or $profileMismatches.Count -ne 0) { throw 'Self-test item contract failed.' }
     $exampleRoot = Join-Path $RepoRoot 'examples\esp-idf'
     $discovered = @(Get-ChildItem -LiteralPath $exampleRoot -Directory | Where-Object {
         (Test-Path -LiteralPath (Join-Path $_.FullName 'CMakeLists.txt') -PathType Leaf) -and
@@ -65,8 +66,8 @@ if ($SelfTest) {
         throw 'Self-test example inventory or exclusions do not match the repository.'
     }
     $counts = @{}; foreach ($item in $Items) { $counts[$item.SourceProject] = 1 + [int]$counts[$item.SourceProject] }
-    $regularExamplePairs=@($counts.GetEnumerator()|Where-Object {$_.Key -like 'examples/esp-idf/*' -and $_.Value -eq 2})
-    if ($counts['examples/esp-idf/04_sdmmc'] -ne 4 -or $counts['examples/esp-idf/12_usb_extend_screen'] -ne 10 -or $regularExamplePairs.Count -ne 16) { throw 'Self-test configuration cardinality failed.' }
+    $regularExamplePairs=@($counts.GetEnumerator()|Where-Object {$_.Key -like 'examples/esp-idf/*' -and $_.Value -eq 1})
+    if ($counts['examples/esp-idf/04_sdmmc'] -ne 2 -or $counts['examples/esp-idf/12_usb_extend_screen'] -ne 5 -or $regularExamplePairs.Count -ne 16) { throw 'Self-test configuration cardinality failed.' }
     if ((Test-RelativePackagePath 'C:\package' '..\escape.bin') -or (Test-RelativePackagePath 'C:\package' 'C:\escape.bin') -or -not (Test-RelativePackagePath 'C:\package' 'bin\app.bin')) { throw 'Self-test safe-path contract failed.' }
     $reset = Get-StateForFinalSha ([pscustomobject]@{FinalSha='old';CurrentIndex=2;ConfirmedIndexes=@(1)}) 'new' ''
     if ($reset.CurrentIndex -ne 1 -or @($reset.ConfirmedIndexes).Count -ne 0) { throw 'Self-test SHA state reset failed.' }
@@ -75,7 +76,7 @@ if ($SelfTest) {
     foreach($case in @(@('rev1_3','ESP32-P4 revision v3.0'),@('rev3_x','ESP32-P4 revision v1.3'),@('rev1_3','ESP32-P4 revision unknown'))){try{Assert-ProfileMatchesChip $case[0] $case[1]|Out-Null}catch{continue};throw 'Self-test profile mismatch or malformed revision failed.'}
     $testRoot=Join-Path ([IO.Path]::GetTempPath()) ("waveshare-flasher-selftest-"+[guid]::NewGuid().ToString('N'));$packageDir=Join-Path $testRoot 'package';New-Item -ItemType Directory -Path (Join-Path $packageDir 'bin') -Force|Out-Null
     try {
-        $bin=Join-Path $packageDir 'bin\\app.bin';[IO.File]::WriteAllBytes($bin,[byte[]](1,2,3));$sha=Get-FileSha256 $bin;$item=[pscustomobject]@{Version='v5.5.5';ConfigId='default';Profile='rev1_3';SourceProject='examples/esp-idf/00_board_check'};$finalSha='a'*40
+        $bin=Join-Path $packageDir 'bin\\app.bin';[IO.File]::WriteAllBytes($bin,[byte[]](1,2,3));$sha=Get-FileSha256 $bin;$item=[pscustomobject]@{Version='v6.1.1';ConfigId='default';Profile='rev1_3';SourceProject='examples/esp-idf/00_board_check'};$finalSha='a'*40
         $manifest=[ordered]@{schema_version=2;board=$Board;chip='esp32p4';framework='esp-idf';framework_version=$item.Version;config_id=$item.ConfigId;profile=$item.Profile;source_project=$item.SourceProject;git_sha=$finalSha;flash=[ordered]@{baud=921600;size_bytes=$FlashLimit};files=@([ordered]@{archive_path='bin/app.bin';sha256=$sha;size=3;offset='0x10000'})}
         $writeManifest={param($value) $value|ConvertTo-Json -Depth 6|Set-Content -LiteralPath (Join-Path $packageDir 'manifest.json') -Encoding utf8}
         & $writeManifest $manifest;$plan=Test-PackageManifest $packageDir $item $finalSha;if(@($plan).Count -ne 1){throw 'Self-test valid package manifest failed.'}
@@ -94,13 +95,13 @@ if ($SelfTest) {
         Assert-ManifestRejected 'overlapping range' {param($candidate)$candidate.files=@($candidate.files[0],[pscustomobject]@{archive_path='bin/other.bin';sha256=$otherSha;size=2;offset='0x10001'})}
         Assert-ManifestRejected 'out-of-range offset' {param($candidate)$candidate.files=@($candidate.files[0],[pscustomobject]@{archive_path='bin/other.bin';sha256=$otherSha;size=2;offset='0x2000000'})}
     } finally { Remove-Item -LiteralPath $testRoot -Recurse -Force -ErrorAction SilentlyContinue }
-    Write-Output 'SELF_TEST_OK items=46 state-reset=ok safe-paths=ok revision-profiles=ok manifest=ok'
+    Write-Output 'SELF_TEST_OK items=23 state-reset=ok safe-paths=ok revision-profiles=ok manifest=ok'
     return
 }
 if ($ListOnly) {
     Write-Output 'finalSHA=resolved-at-runtime'
     Write-Output 'defaultPort=auto-detect-at-runtime'
-    Write-Output 'count=46'
+    Write-Output 'count=23'
     foreach ($item in $Items) { Write-Output ('{0}: workflow={1} artifact={2} source={3} config={4} profile={5}' -f $item.Index,$item.Workflow,$item.Artifact,$item.SourceProject,$item.ConfigId,$item.Profile) }
     return
 }

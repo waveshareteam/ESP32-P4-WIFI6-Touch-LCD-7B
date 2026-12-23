@@ -1,12 +1,6 @@
 dependencies:
-  idf:
-    version: '>=5.5,<6.0'
-
-  # Match the ESP-IDF 5.x host line used by this board's bundled C6 firmware.
-  espressif/esp_wifi_remote:
-    version: 0.14.5
-
-  espressif/esp_hosted:
-    version: 1.4.7
-  espressif/esp_board_manager: ^0.7.5
+  idf: "==6.1.1"
+  # Keep the host protocol paired with the installed ESP32-C6 firmware.
+  espressif/esp_wifi_remote: "==1.2.5"
+  espressif/esp_hosted: "==1.4.7"
   waveshare/waveshare_boards: ^0.2.0
