@@ -1,0 +1,9 @@
+version: 1.0.0
+devices:
+  - {name: camera, gen_skip: true}
+  - {name: audio_dac, gen_skip: true}
+  - {name: audio_adc, gen_skip: true}
+peripherals:
+  - {name: gpio_pa_control, gen_skip: true}
+  - {name: i2s_audio_in, gen_skip: true}
+  - {name: i2s_audio_out, gen_skip: true}

@@ -1,0 +1,4 @@
+version: "1.0"
+description: Omit unused media drivers from the station app to fit the 1 MiB partition
+apply:
+  - station.yaml
