@@ -1,29 +1,30 @@
-# Hello World
+# 02_hello_world
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-Classic ESP-IDF hello world example for ESP32-P4.
+## What It Does
 
-The app prints chip information, flash size, and heap information, then restarts
-after a short countdown.
+Reports chip features and restarts after a countdown.
 
 ## Hardware Required
 
-- ESP32-P4-WIFI6-Touch-LCD-7B board.
-- USB cable for flashing and serial monitor.
+ESP32-P4-WIFI6-Touch-LCD-7B board and USB data cable.
 
-## Build and Flash
+## How to Run
+
+Activate ESP-IDF v6.1.1 in this directory.
 
 ```bash
-cd examples/esp-idf/02_hello_world
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
 idf.py set-target esp32p4
-idf.py build
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-Replace `PORT` with your board's serial port.
+## Expected Result
 
-## Expected Output
+The monitor shows Hello world, flash size and a ten-second countdown.
 
-The serial monitor should print `Hello world!`, ESP32-P4 chip information, flash
-size, heap size, and a restart countdown.
+## Troubleshooting
+
+The restart is part of the example.

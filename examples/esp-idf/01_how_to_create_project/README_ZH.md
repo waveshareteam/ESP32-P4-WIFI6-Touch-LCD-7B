@@ -1,28 +1,30 @@
-# 如何创建工程
+# 01_how_to_create_project
 
-[English](README.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-这是面向 ESP32-P4-WIFI6-Touch-LCD-7B 的最小 ESP-IDF 工程模板。
+## 功能
 
-示例仅包含工程框架和空的 `app_main()`。创建新的开发板专用 ESP-IDF 应用时，
-可以将它作为干净的起点。
+提供带空 app_main 的最小工程。
 
-## 硬件要求
+## 硬件需求
 
-- ESP32-P4-WIFI6-Touch-LCD-7B 开发板。
-- 用于烧录和串口监视器的 USB 线。
+ESP32-P4-WIFI6-Touch-LCD-7B 开发板和 USB 数据线。
 
-## 构建
+## 怎么运行
+
+在本目录激活 ESP-IDF v6.1.1 环境。
 
 ```bash
-cd examples/esp-idf/01_how_to_create_project
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
 idf.py set-target esp32p4
-idf.py build
+idf.py build flash monitor
 ```
 
-## 复用方式
+## 预期现象
 
-- 保留根目录的 `CMakeLists.txt`。
-- 将应用源码放在 `main/` 下。
-- 应用需要 BSP 时，在 `main/idf_component.yml` 中添加开发板依赖。
-- 不要把 `sdkconfig`、`build/` 和 `managed_components/` 等生成文件提交到 Git。
+串口输出启动日志，随后 app_main 返回。
+
+## 常见问题
+
+要输出应用日志，请在 main/main.c 中添加代码。

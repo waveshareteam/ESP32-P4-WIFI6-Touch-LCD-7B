@@ -1,28 +1,30 @@
-# Color Panel
+# 07_color_panel
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-Low-level EK79007 MIPI-DSI color-panel test for the 1024 x 600 LCD.
+## What It Does
 
-Use this example when validating the LCD panel driver before moving to LVGL.
+Exercises the EK79007 with a hardware RGB888 test pattern.
 
 ## Hardware Required
 
-- ESP32-P4-WIFI6-Touch-LCD-7B board.
-- USB cable for flashing and serial monitor.
+ESP32-P4-WIFI6-Touch-LCD-7B board and USB data cable.
 
-## Build and Flash
+## How to Run
+
+Activate ESP-IDF v6.1.1 in this directory.
 
 ```bash
-cd examples/esp-idf/07_color_panel
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
 idf.py set-target esp32p4
-idf.py build
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-## Notes
+## Expected Result
 
-- The panel resolution is configured as 1024 x 600.
-- The example uses the EK79007 MIPI-DSI panel driver directly.
-- Use [08_lvgl_display_panel](../08_lvgl_display_panel/) to validate touch with
-  LVGL after this low-level display check passes.
+The panel shows vertical color bars.
+
+## Troubleshooting
+
+This test uses 900 Mbit/s per DSI lane and does not drive a separate backlight pin.

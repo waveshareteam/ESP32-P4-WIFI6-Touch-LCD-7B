@@ -1,33 +1,30 @@
-# LVGL Demo v9
+# 09_lvgl_demo_v9
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-This example runs the LVGL v9 widgets demo on ESP32-P4-WIFI6-Touch-LCD-7B. It
-uses the board BSP for the 1024 x 600 EK79007 MIPI-DSI panel and GT911 touch
-controller.
+## What It Does
+
+Runs the LVGL 9 widgets demo on the 7-inch panel.
 
 ## Hardware Required
 
-- ESP32-P4-WIFI6-Touch-LCD-7B board.
-- USB cable for power, flashing, and serial monitor.
+ESP32-P4-WIFI6-Touch-LCD-7B board and USB data cable.
 
-## Build and Flash
+## How to Run
+
+Activate ESP-IDF v6.1.1 in this directory.
 
 ```bash
-cd examples/esp-idf/09_lvgl_demo_v9
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
 idf.py set-target esp32p4
-idf.py build
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-Replace `PORT` with your board's serial port.
+## Expected Result
 
-## Notes
+Tap controls and scroll through the widgets.
 
-- The example depends on `lvgl/lvgl` v9.2.x.
-- `main/main.c` enables `lv_demo_widgets()`. You can switch to other LVGL demos
-  by changing that call.
-- Use this as the preferred starting point for new LVGL applications.
+## Troubleshooting
 
-Generated files such as `sdkconfig`, `build/`, `managed_components/`, and
-`dependencies.lock` are ignored and should not be committed.
+Keep the widgets demo enabled in the LVGL configuration.

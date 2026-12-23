@@ -1,60 +1,34 @@
-# MP4 播放器
+# 18_mp4_player
 
-[English](README.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-本示例从 microSD 卡读取 MP4 或 AVI 文件，并在
-ESP32-P4-WIFI6-Touch-LCD-7B 的 1024 x 600 MIPI-DSI 屏上循环播放。
+## 功能
 
-播放链路参考
-[ESP32-P4-WIFI6-Touch-LCD-5 的 `10_mp4_player`](https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-5/tree/main/examples/esp-idf/10_mp4_player)
-适配而来。当前版本使用 7B BSP、ESP32-P4 硬件 JPEG 解码器、板载 SD 卡接口，
-并在音频轨存在且音频 codec 初始化成功时播放声音。
+循环播放 microSD 卡上封装为 MP4 或 AVI 的 MJPEG 视频。
 
-## 硬件要求
+## 硬件需求
 
-- ESP32-P4-WIFI6-Touch-LCD-7B 开发板。
-- FAT 文件系统格式的 microSD 卡。
-- 用于供电、烧录和查看串口日志的 USB 线。
+ESP32-P4-WIFI6-Touch-LCD-7B 开发板和 USB 数据线，另需FAT32 格式的 microSD 卡。
 
-## 视频要求
+## 怎么运行
 
-- 默认文件位置：`/sdcard/test_video.mp4`。
-- 容器格式：MP4 或 AVI。
-- 视频编码：MJPEG。本示例不支持 H.264、H.265 等视频编码。
-- 推荐分辨率：`1024x600`，匹配 7B 屏幕。
-- 推荐帧率：15 到 20 fps。
-- 音频：MP4 内的 AAC 或 MP3 音轨可在板载音频 codec 可用时播放。
-
-可使用 FFmpeg 转码：
+在本目录激活 ESP-IDF v6.1.1 环境。将 test_video.mp4 放在卡根目录，可用以下命令转换。
 
 ```bash
 ffmpeg -i input.mp4 -c:v mjpeg -q:v 5 -vf scale=1024:600 -r 20 -c:a aac test_video.mp4
 ```
 
-将 `test_video.mp4` 复制到 microSD 卡根目录。
-
-## 构建和烧录
-
-CI 使用 ESP-IDF v5.5.5 和 v6.0.2 构建本示例。内置 extractor 库与目标芯片相关，
-因此构建目标应保持为 `esp32p4`。
-
 ```bash
-cd examples/esp-idf/18_mp4_player
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
 idf.py set-target esp32p4
-idf.py build
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-请将 `PORT` 替换为开发板对应的串口。
+## 预期现象
 
-## 配置
+屏幕播放选定的视频，MP4 音轨支持 AAC 或 MP3。
 
-运行 `idf.py menuconfig`，打开 `MP4 Player Configuration` 可修改：
+## 常见问题
 
-- `Video File Name`：默认 `test_video.mp4`。
-- 可选音频解码器开关。
-
-示例会持续循环播放选中的文件。如果文件不存在或编码不受支持，串口日志会输出原因并停止播放。
-
-`sdkconfig`、`build/`、`managed_components/` 和 `dependencies.lock` 等生成文件
-会被忽略，不应提交。
+不支持 H.264 和 H.265，可在 MP4 Player Configuration 中更改文件名。

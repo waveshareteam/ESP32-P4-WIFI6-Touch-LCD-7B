@@ -1,67 +1,30 @@
-# Board Check
+# 00_board_check
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-This is the recommended first ESP-IDF example for this repository.
+## What It Does
 
-It does not require any external module, display, camera, SD card, network, or
-audio codec. It only prints board and runtime information through the serial
-monitor, then keeps running so beginners can confirm that the toolchain,
-flashing process, and serial monitor are working.
-
-If your board uses an early ESP32-P4 engineering sample earlier than rev v3.0,
-or you need to pin a production build to rev v3.0/v3.1, read
-[../../../docs/ESP32P4_REVISION_CONFIG.md](../../../docs/ESP32P4_REVISION_CONFIG.md)
-before flashing.
-
-## What You Will Learn
-
-- How to build and flash an ESP-IDF project.
-- How to confirm the target is `esp32p4`.
-- How to read chip, flash, PSRAM, and heap information from serial output.
-- How to confirm the chip revision family before moving to peripheral demos.
-- How to keep the serial monitor open and watch periodic logs.
+Identifies the chip and checks memory at startup.
 
 ## Hardware Required
 
-- One supported ESP32-P4 board.
-- USB cable for flashing and serial monitor.
+ESP32-P4-WIFI6-Touch-LCD-7B board and USB data cable.
 
-No other hardware is required.
+## How to Run
 
-## Build and Flash
+Activate ESP-IDF v6.1.1 in this directory.
 
 ```bash
-cd examples/esp-idf/00_board_check
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
 idf.py set-target esp32p4
-idf.py build
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-Replace `PORT` with your serial port, for example `COMx` on Windows or
-`/dev/ttyACMx` on Linux.
+## Expected Result
 
-## Expected Output
+The log shows the silicon revision, flash and heap sizes.
 
-The serial monitor should show output similar to:
+## Troubleshooting
 
-```text
-========================================
- ESP32-P4-WIFI6-Touch-LCD-7B Board Check
-========================================
-IDF target: esp32p4
-CPU cores: 2
-Flash size: 16 MB
-PSRAM: initialized
-Board check is running. Open the serial monitor and confirm this output.
-```
-
-The example prints an `alive` log every five seconds. If you can see that log,
-your build, flash, and monitor workflow is ready for the other examples.
-
-## Next Steps
-
-- Run [02_hello_world](../02_hello_world/) for the classic ESP-IDF hello world.
-- Run [03_i2c_tools](../03_i2c_tools/) if you want to scan I2C devices.
-- Read [../../../docs/EXAMPLES_GUIDE.md](../../../docs/EXAMPLES_GUIDE.md) to
-  choose the next example for your board.
+Check the [revision profile](../../../docs/ESP32P4_REVISION_CONFIG.md) before using the image on another board.

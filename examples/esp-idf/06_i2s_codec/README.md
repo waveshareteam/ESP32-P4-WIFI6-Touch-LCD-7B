@@ -1,38 +1,30 @@
-# I2S Codec
+# 06_i2s_codec
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-Audio codec example for the board speaker and microphone path.
+## What It Does
 
-The example uses the managed board BSP and `esp_codec_dev` for the board's
-ES8311 speaker and ES7210 microphone paths. The default mode plays sample PCM;
-menuconfig can select a microphone-to-speaker echo mode.
+Plays the embedded PCM track through ES8311 or echoes the ES7210 microphones.
 
 ## Hardware Required
 
-- ESP32-P4-WIFI6-Touch-LCD-7B board.
-- USB cable for flashing and serial monitor.
-- Speaker or audio output path connected to the board codec.
+ESP32-P4-WIFI6-Touch-LCD-7B board and USB data cable, plus an external speaker.
 
-## Build and Flash
+## How to Run
+
+Activate ESP-IDF v6.1.1 in this directory.
 
 ```bash
-cd examples/esp-idf/06_i2s_codec
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
 idf.py set-target esp32p4
-idf.py build
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-## Configuration
+## Expected Result
 
-Useful menuconfig options:
+Music repeats by default. Echo mode plays live microphone input.
 
-| Option | Purpose |
-| --- | --- |
-| `CONFIG_EXAMPLE_VOICE_VOLUME` | Playback volume |
-| `CONFIG_EXAMPLE_MODE_MUSIC` | Play the embedded PCM sample |
-| `CONFIG_EXAMPLE_MODE_ECHO` | Echo microphone input to the speaker |
-| `CONFIG_EXAMPLE_MIC_GAIN_DB` | Echo-mode microphone gain |
+## Troubleshooting
 
-CI compiles this example with ESP-IDF v5.5.5 and v6.0.2 against managed BSP
-version 3.0.1. Compilation does not verify audio runtime behavior on hardware.
+Switch modes and set the volume in Example Configuration. Keep the speaker away from the microphones to avoid feedback.

@@ -1,38 +1,30 @@
-# SDMMC
+# 04_sdmmc
 
-[English](README.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-面向开发板 SDMMC 接口的 SD 卡示例。
+## 功能
 
-示例会挂载存储卡、打印卡信息，并通过 ESP-IDF VFS 层执行基本文件访问。
+挂载 microSD 卡，写入文件、重命名并回读。
 
-## 硬件要求
+## 硬件需求
 
-- ESP32-P4-WIFI6-Touch-LCD-7B 开发板。
-- 用于烧录和串口监视器的 USB 线。
-- microSD 卡。
+ESP32-P4-WIFI6-Touch-LCD-7B 开发板和 USB 数据线，另需FAT32 格式的 microSD 卡。
 
-## 构建和烧录
+## 怎么运行
+
+在本目录激活 ESP-IDF v6.1.1 环境。
 
 ```bash
-cd examples/esp-idf/04_sdmmc
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
 idf.py set-target esp32p4
-idf.py build
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-## 配置
+## 预期现象
 
-ESP32-P4 默认 SDMMC 引脚：
+串口打印文件内容和 Card unmounted。
 
-| 信号 | GPIO |
-| --- | --- |
-| CLK | GPIO43 |
-| CMD | GPIO44 |
-| D0 | GPIO39 |
-| D1 | GPIO40 |
-| D2 | GPIO41 |
-| D3 | GPIO42 |
+## 常见问题
 
-可使用 `idf.py menuconfig` 在 1-bit 与 4-bit 总线宽度之间切换，或启用存储卡
-格式化选项。
+请先备份卡内数据。menuconfig 中的两项格式化选项均可能清除数据。
