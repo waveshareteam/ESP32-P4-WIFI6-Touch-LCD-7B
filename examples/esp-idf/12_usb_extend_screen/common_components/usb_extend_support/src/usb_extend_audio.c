@@ -11,7 +11,7 @@
 #include "esp_log.h"
 #include "esp_check.h"
 
-#include "bsp/esp-bsp.h"
+#include "lcd7b.h"
 #include "usb_extend_support/audio.h"
 
 static const char *TAG = "usb_extend_audio_board";
@@ -174,10 +174,10 @@ esp_err_t usb_extend_audio_codec_init()
         return ESP_OK;
     }
 
-    play_dev_handle = bsp_audio_codec_speaker_init();
+    play_dev_handle = lcd7b_codec(false);
     assert((play_dev_handle) && "play_dev_handle not initialized");
 
-    record_dev_handle = bsp_audio_codec_microphone_init();
+    record_dev_handle = lcd7b_codec(true);
     assert((record_dev_handle) && "record_dev_handle not initialized");
 
     usb_extend_audio_codec_set_fs(CODEC_DEFAULT_SAMPLE_RATE, CODEC_DEFAULT_BIT_WIDTH, CODEC_DEFAULT_CHANNEL);

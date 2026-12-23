@@ -13,7 +13,7 @@
 #include "esp_lcd_touch.h"
 #include "lvgl.h"
 #include "sdkconfig.h"
-#include "bsp/esp-bsp.h"
+#include "lcd7b.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -26,8 +26,8 @@ extern "C" {
  * LVGL related parameters, can be adjusted by users
  *
  */
-#define LVGL_PORT_H_RES             (BSP_LCD_H_RES)
-#define LVGL_PORT_V_RES             (BSP_LCD_V_RES)
+#define LVGL_PORT_H_RES             (LCD7B_WIDTH)
+#define LVGL_PORT_V_RES             (LCD7B_HEIGHT)
 #define LVGL_PORT_TICK_PERIOD_MS    (CONFIG_BSP_DISPLAY_LVGL_TICK)
 
 /**

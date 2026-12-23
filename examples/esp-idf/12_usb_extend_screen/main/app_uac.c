@@ -7,7 +7,6 @@
 #include "app_usb.h"
 #include "esp_log.h"
 #include "usb_device_uac.h"
-#include "bsp/esp-bsp.h"
 #include "usb_descriptors.h"
 #include "usb_extend_support/audio.h"
 

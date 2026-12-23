@@ -25,7 +25,7 @@
 #include "driver/jpeg_decode.h"
 #include "app_lcd.h"
 #include "app_usb.h"
-#include "bsp/esp-bsp.h"
+#include "lcd7b.h"
 #include "usb_extend_support/panel.h"
 #include "sdkconfig.h"
 
@@ -78,8 +78,8 @@ esp_err_t app_lcd_init(void)
         .dpi_fb_buf_num = EXAMPLE_LCD_BUF_NUM,
     };
 
-    usb_extend_display_new(&disp_config, &display_handle, NULL);
-    bsp_display_backlight_on();
+    ESP_ERROR_CHECK(usb_extend_display_new(&disp_config, &display_handle, NULL));
+    ESP_ERROR_CHECK(lcd7b_backlight_on());
 
 #if EXAMPLE_LCD_BUF_NUM == 1
     ESP_ERROR_CHECK(esp_lcd_dpi_panel_get_frame_buffer(display_handle, 1, &lcd_buffer[0]));

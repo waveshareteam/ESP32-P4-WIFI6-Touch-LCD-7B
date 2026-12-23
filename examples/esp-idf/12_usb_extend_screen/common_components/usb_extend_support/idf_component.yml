@@ -2,14 +2,6 @@ dependencies:
   idf:
     version: '>=5.3.0'
 
-  waveshare/esp32_p4_wifi6_touch_lcd_7b:
-    # The extension composes the managed board APIs; it does not replace the board BSP.
-    version: "==3.0.1"
-
-  esp_codec_dev:
-    public: true
-    version: ^1
-
   lvgl/lvgl:
     version: "==9.5.0"
     public: true
@@ -40,7 +32,7 @@ dependencies:
     version: "1.0.0"
     public: true
 
-description: USB extended-screen panel, LVGL, and UAC support composed with the managed BSP
+description: USB extended-screen panel, LVGL, and UAC support composed with the board manager
 targets:
 - esp32p4
 version: 0.0.1

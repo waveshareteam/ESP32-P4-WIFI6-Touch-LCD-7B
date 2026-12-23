@@ -13,7 +13,7 @@
 #include "esp_check.h"
 #include "esp_codec_dev.h"
 #include "esp_log.h"
-#include "bsp/esp-bsp.h"
+#include "lcd7b.h"
 #include "example_config.h"
 
 static const char *TAG = "i2s_codec";
@@ -35,7 +35,7 @@ static esp_err_t codec_init(void)
         .bits_per_sample = EXAMPLE_BITS_PER_SAMPLE,
     };
 
-    speaker_codec = bsp_audio_codec_speaker_init();
+    speaker_codec = lcd7b_codec(false);
     ESP_RETURN_ON_FALSE(speaker_codec != NULL, ESP_FAIL, TAG, "speaker codec init failed");
     ESP_RETURN_ON_ERROR(esp_codec_dev_open(speaker_codec, &sample_info),
                         TAG, "speaker codec open failed");
@@ -43,7 +43,7 @@ static esp_err_t codec_init(void)
                         TAG, "speaker volume setup failed");
 
 #if CONFIG_EXAMPLE_MODE_ECHO
-    microphone_codec = bsp_audio_codec_microphone_init();
+    microphone_codec = lcd7b_codec(true);
     ESP_RETURN_ON_FALSE(microphone_codec != NULL, ESP_FAIL, TAG, "microphone codec init failed");
     ESP_RETURN_ON_ERROR(esp_codec_dev_open(microphone_codec, &sample_info),
                         TAG, "microphone codec open failed");

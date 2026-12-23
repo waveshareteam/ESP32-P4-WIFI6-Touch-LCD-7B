@@ -14,5 +14,8 @@
   },
   "factory_firmware": {
     "esp_idf": "v6.1.1"
+  },
+  "board_manager": {
+    "board": "esp32_p4_wifi6_touch_lcd_7b"
   }
 }

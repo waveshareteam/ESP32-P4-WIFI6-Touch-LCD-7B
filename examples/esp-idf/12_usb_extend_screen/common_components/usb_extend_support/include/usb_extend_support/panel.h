@@ -48,11 +48,7 @@ typedef struct {
 /**
  * @brief Create new display panel
  *
- * For maximum flexibility, this function performs only reset and initialization of the display.
- * You must turn on the display explicitly by calling esp_lcd_panel_disp_on_off().
- * The display's backlight is not turned on either. You can use bsp_display_backlight_on/off(),
- * bsp_display_brightness_set() (on supported boards) or implement your own backlight control.
- *
+ * Board Manager initializes the panel. Call lcd7b_backlight_on() separately.
  * If you want to free resources allocated by this function, you can use esp_lcd API, ie.:
  *
  * \code{.c}

@@ -7,7 +7,7 @@
 #include <new>
 #include <vector>
 
-#include "bsp/esp-bsp.h"
+#include "lcd7b_lvgl.h"
 #include "esp_brookesia.hpp"
 #include "esp_lib_utils.h"
 
@@ -24,26 +24,15 @@ extern "C" void app_main(void)
 {
     ESP_UTILS_LOGI("Display ESP-Brookesia phone demo");
 
-    bsp_display_cfg_t cfg = {
-        .lv_adapter_cfg = ESP_LV_ADAPTER_DEFAULT_CONFIG(),
-        .rotation = ESP_LV_ADAPTER_ROTATE_180,
-        .tear_avoid_mode = ESP_LV_ADAPTER_TEAR_AVOID_MODE_DOUBLE_DIRECT,
-        .touch_flags = {
-            .swap_xy = 0,
-            .mirror_x = 1,
-            .mirror_y = 1,
-        },
-    };
-
-    ESP_UTILS_CHECK_NULL_EXIT(bsp_display_start_with_config(&cfg), "Start display failed");
-    ESP_UTILS_CHECK_ERROR_EXIT(bsp_display_backlight_on(), "Turn on display backlight failed");
+    ESP_UTILS_CHECK_NULL_EXIT(lcd7b_start_lvgl(ESP_LV_ADAPTER_ROTATE_180, ESP_LV_ADAPTER_TEAR_AVOID_MODE_DOUBLE_DIRECT, 2), "Start display failed");
+    ESP_UTILS_CHECK_ERROR_EXIT(lcd7b_backlight_on(), "Turn on display backlight failed");
 
     LvLock::registerCallbacks(
         [](int timeout_ms) {
-            return bsp_display_lock(timeout_ms);
+            return esp_lv_adapter_lock(timeout_ms) == ESP_OK;
         },
         []() {
-            bsp_display_unlock();
+            esp_lv_adapter_unlock();
             return true;
         }
     );

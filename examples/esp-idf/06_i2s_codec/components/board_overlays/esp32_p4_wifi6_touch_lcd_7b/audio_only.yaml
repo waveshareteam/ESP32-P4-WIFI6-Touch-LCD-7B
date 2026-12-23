@@ -1,0 +1,14 @@
+version: 1.0.0
+devices:
+  - {name: fs_sdcard, gen_skip: true}
+  - {name: sdcard_power_ctrl, gen_skip: true}
+  - {name: camera, gen_skip: true}
+  - {name: display_lcd, gen_skip: true}
+  - {name: lcd_touch, gen_skip: true}
+  - {name: lcd_brightness, gen_skip: true}
+  - {name: fs_spiffs, gen_skip: true}
+peripherals:
+  - {name: gpio_sd_power, gen_skip: true}
+  - {name: ldo_mipi, gen_skip: true}
+  - {name: dsi_display, gen_skip: true}
+  - {name: ledc_backlight, gen_skip: true}
