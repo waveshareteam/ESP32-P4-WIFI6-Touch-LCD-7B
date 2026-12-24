@@ -11,7 +11,7 @@
 #include <inttypes.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "driver/i2c.h"
+#include "esp_board_manager_includes.h"
 #include "driver/spi_master.h"
 #include "driver/gpio.h"
 #include "esp_heap_caps.h"
@@ -31,7 +31,6 @@
 #define TEST_LCD_H_RES                  (1024)
 #define TEST_LCD_V_RES                  (600)
 #define TEST_LCD_BIT_PER_PIXEL          (24)
-#define TEST_PIN_NUM_LCD_RST            (33)
 #define TEST_PIN_NUM_BK_LIGHT           (-1)    // set to -1 if not used
 #define TEST_LCD_BK_LIGHT_ON_LEVEL      (1)
 #define TEST_LCD_BK_LIGHT_OFF_LEVEL     !TEST_LCD_BK_LIGHT_ON_LEVEL
@@ -101,7 +100,13 @@ static void test_init_lcd(void)
 #endif
 
     ESP_LOGI(TAG, "Initialize MIPI DSI bus");
-    esp_lcd_dsi_bus_config_t bus_config = EK79007_PANEL_BUS_DSI_2CH_CONFIG();
+    dev_display_lcd_config_t *lcd;
+    TEST_ESP_OK(esp_board_manager_get_device_config("display_lcd", (void **)&lcd));
+    esp_lcd_dsi_bus_config_t *dsi;
+    TEST_ESP_OK(esp_board_manager_get_periph_config(lcd->sub_cfg.dsi.dsi_name, (void **)&dsi));
+    // This RGB888 test uses the EK79007 driver's 900 Mbps rate, unlike the UI demos.
+    esp_lcd_dsi_bus_config_t bus_config = *dsi;
+    bus_config.lane_bit_rate_mbps = 900;
     TEST_ESP_OK(esp_lcd_new_dsi_bus(&bus_config, &mipi_dsi_bus));
 
     ESP_LOGI(TAG, "Install panel IO");
@@ -122,7 +127,7 @@ static void test_init_lcd(void)
         },
     };
     const esp_lcd_panel_dev_config_t panel_config = {
-        .reset_gpio_num = TEST_PIN_NUM_LCD_RST,
+        .reset_gpio_num = lcd->sub_cfg.dsi.reset_gpio_num,
         .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB,
         .bits_per_pixel = TEST_LCD_BIT_PER_PIXEL,
         .vendor_config = &vendor_config,

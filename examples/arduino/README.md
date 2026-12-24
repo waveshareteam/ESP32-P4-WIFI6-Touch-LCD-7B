@@ -11,7 +11,7 @@ MIPI-CSI camera).
 - Arduino-ESP32 core `3.3.11`.
 - Board: `ESP32P4 Dev Module` (`esp32:esp32:esp32p4`).
 - Menu options:
-  - `Chip Variant`: `After v3.00` for the default rev3.x hardware; select `Before v3.00` only for rev1.3 hardware.
+  - `Chip Variant`: `v3.00 or newer` for the default rev3.x hardware; select `Before v3.00` only for rev1.3 hardware.
   - `PSRAM`: `Enabled`
   - `Flash Size`: `32 MB`
   - `Flash Mode`: `QIO`
@@ -85,7 +85,7 @@ through the serial monitor.
 
 ## Bundled libraries
 
-- `displays/` - LCD-7B EK79007 display, GT911 touch, I2C, and serial-log support
+- `board_config/` - LCD-7B EK79007 display, GT911 touch, I2C, and serial-log support
 - `GFX_Library_for_Arduino` - Arduino_GFX with ESP32-P4 MIPI-DSI support
 - `lvgl` plus `lv_conf.h` - LVGL 9 for `04_LVGLV9_Arduino`
 

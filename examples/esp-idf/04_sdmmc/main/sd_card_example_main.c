@@ -12,6 +12,7 @@
 #include <sys/unistd.h>
 #include <sys/stat.h>
 #include "esp_vfs_fat.h"
+#include "esp_board_manager_includes.h"
 #include "sdmmc_cmd.h"
 #include "driver/sdmmc_host.h"
 #include "sd_test_io.h"
@@ -101,6 +102,10 @@ void app_main(void)
 {
     esp_err_t ret;
 
+    // Keep the example's configurable power, bus width, frequency and format policy.
+    dev_fs_fat_config_t *sd;
+    ESP_ERROR_CHECK(esp_board_manager_get_device_config("fs_sdcard", (void **)&sd));
+
     // Options for mounting the filesystem.
     // If format_if_mount_failed is set to true, SD card will be partitioned and
     // formatted in case when mounting fails.
@@ -110,8 +115,8 @@ void app_main(void)
 #else
         .format_if_mount_failed = false,
 #endif // EXAMPLE_FORMAT_IF_MOUNT_FAILED
-        .max_files = 5,
-        .allocation_unit_size = 16 * 1024
+        .max_files = sd->vfs_config.max_files,
+        .allocation_unit_size = sd->vfs_config.allocation_unit_size
     };
     sdmmc_card_t *card;
     const char mount_point[] = MOUNT_POINT;

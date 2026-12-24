@@ -1,52 +1,30 @@
-# NVS 计数器
+# 15_nvs_counter
 
-[English](README.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-这是一个适合初学者的示例，用 NVS Flash 保存启动计数。
+## 功能
 
-NVS 通常用于保存少量设置，例如校准值、设备名称、用户偏好或配网状态。
+用 NVS 保存启动次数。
 
-## 难度
+## 硬件需求
 
-入门。
+ESP32-P4-WIFI6-Touch-LCD-7B 开发板和 USB 数据线。
 
-## 硬件要求
+## 怎么运行
 
-- 一块 ESP32-P4 开发板。
-- USB 线。
-
-不需要外接外设。
-
-## 构建和烧录
+在本目录激活 ESP-IDF v6.1.1 环境。
 
 ```bash
-cd examples/esp-idf/15_nvs_counter
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
 idf.py set-target esp32p4
-idf.py build
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-## 预期输出
+## 预期现象
 
-串口监视器会打印已保存的启动次数：
+每次复位后，Saved boot count 增加一。
 
-```text
-Saved boot count: 1
-Press reset. The number should increase after each boot.
-```
+## 常见问题
 
-按下复位键后，计数应递增。
-
-## 重置计数器
-
-烧录前擦除 flash：
-
-```bash
-idf.py -p PORT erase-flash flash monitor
-```
-
-## 可复用内容
-
-- `nvs_flash_init()` 初始化和恢复流程。
-- `nvs_open()`、`nvs_get_u32()`、`nvs_set_u32()` 和 `nvs_commit()` 流程。
-- 持久保存简单设置的模式。
+擦除 NVS 会重置计数。

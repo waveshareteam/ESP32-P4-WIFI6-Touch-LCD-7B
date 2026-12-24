@@ -20,15 +20,13 @@ endforeach()
 idf_component_register(
     SRCS ${SRCS}
     INCLUDE_DIRS ${INCLUDE_DIRS}
-    REQUIRES driver esp_driver_cam esp_lcd esp_driver_ppa esp_driver_isp esp_driver_i2s esp_driver_i2c esp_driver_sdmmc esp_driver_gpio esp_driver_ledc esp32_p4_wifi6_touch_lcd_7b
+    REQUIRES driver esp_driver_cam esp_lcd esp_driver_ppa esp_driver_isp esp_driver_i2s esp_driver_i2c esp_driver_sdmmc esp_driver_gpio esp_driver_ledc lcd7b
     PRIV_REQUIRES esp_timer spiffs fatfs esp_psram esp_mm heap esp_hw_support esp_common
 )
 
-if(CONFIG_BSP_DISPLAY_LVGL_VERSION_V9)
-    if (CONFIG_LV_OS_CUSTOM)
-        idf_component_get_property(lvgl_lib lvgl__lvgl COMPONENT_LIB)
-        target_link_libraries(${lvgl_lib} PUBLIC ${COMPONENT_LIB})
-    endif()
+if(CONFIG_LV_OS_CUSTOM)
+    idf_component_get_property(lvgl_lib lvgl__lvgl COMPONENT_LIB)
+    target_link_libraries(${lvgl_lib} PUBLIC ${COMPONENT_LIB})
 endif()
 
 target_compile_options(

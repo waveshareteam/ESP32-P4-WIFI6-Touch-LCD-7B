@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "releases"))
+sys.path.insert(0, str(ROOT / ".github/flasher"))
 import package_firmware as package  # noqa: E402
 
 
@@ -46,15 +46,15 @@ def test_bundle() -> None:
             os.chdir(root)
             os.environ["PACKAGE_GIT_SHA"] = "a" * 40
             os.environ["CI"] = "true"
-            first = package.package_esp_idf(project, build, "v6.0.2", "default", "rev1_3", root / "one")
-            second = package.package_esp_idf(project, build, "v6.0.2", "default", "rev1_3", root / "two")
+            first = package.package_esp_idf(project, build, "v6.1.1", "default", "rev1_3", root / "one")
+            second = package.package_esp_idf(project, build, "v6.1.1", "default", "rev1_3", root / "two")
         finally:
             os.chdir(old_cwd)
             if old_sha is None: os.environ.pop("PACKAGE_GIT_SHA", None)
             else: os.environ["PACKAGE_GIT_SHA"] = old_sha
             if old_ci is None: os.environ.pop("CI", None)
             else: os.environ["CI"] = old_ci
-        assert first.name == "firmware-esp-idf-02_hello_world-v6.0.2-default-rev1_3.zip"
+        assert first.name == "firmware-esp-idf-02_hello_world-v6.1.1-default-rev1_3.zip"
         assert digest(first) == digest(second), "ZIP must be deterministic"
         with zipfile.ZipFile(first) as archive:
             names = archive.namelist()
@@ -62,7 +62,7 @@ def test_bundle() -> None:
             manifest = json.loads(archive.read("manifest.json"))
             assert manifest["schema_version"] == 2
             assert manifest["board"] == package.BOARD and manifest["chip"] == "esp32p4"
-            assert manifest["framework"] == "esp-idf" and manifest["framework_version"] == "v6.0.2"
+            assert manifest["framework"] == "esp-idf" and manifest["framework_version"] == "v6.1.1"
             assert manifest["config_id"] == "default"
             assert manifest["profile"] == "rev1_3"
             assert manifest["source_project"] == "examples/esp-idf/02_hello_world"
@@ -85,7 +85,7 @@ def test_rejections() -> None:
         project, build = make_build(root)
         (build / "flasher_args.json").write_text(json.dumps({"flash_files": {"0x0": "../escape.bin"}}), encoding="utf-8")
         try:
-            package.package_esp_idf(project, build, "v5.5.5", "default", "rev1_3", root / "out")
+            package.package_esp_idf(project, build, "v6.1.1", "default", "rev1_3", root / "out")
         except ValueError as error:
             assert "outside build directory" in str(error)
         else:
@@ -105,7 +105,7 @@ def test_rejections() -> None:
         outside = root / "outside"
         outside.mkdir()
         try:
-            package.package_esp_idf(project, outside, "v6.0.2", "default", "rev1_3", root / "out")
+            package.package_esp_idf(project, outside, "v6.1.1", "default", "rev1_3", root / "out")
         except ValueError as error:
             assert "build directory" in str(error)
         else:
@@ -118,11 +118,11 @@ def test_rejections() -> None:
         os.chdir(root)
         (build / "sdkconfig").write_text('CONFIG_IDF_TARGET="esp32p4"\n# CONFIG_ESP32P4_SELECTS_REV_LESS_V3 is not set\nCONFIG_ESP32P4_REV_MIN_300=y\nCONFIG_ESPTOOLPY_FLASHSIZE_32MB=y\n', encoding="utf-8")
         os.environ["PACKAGE_GIT_SHA"] = "a" * 40
-        assert package.package_esp_idf(project, build, "v5.5.5", "default", "rev3_x", root / "out").name.endswith("-rev3_x.zip")
+        assert package.package_esp_idf(project, build, "v6.1.1", "default", "rev3_x", root / "out").name.endswith("-rev3_x.zip")
         for text, profile in (("CONFIG_IDF_TARGET=\\\"esp32c6\\\"\nCONFIG_ESP32P4_REV_MIN_100=y\nCONFIG_ESPTOOLPY_FLASHSIZE_32MB=y\n", "rev1_3"), ('CONFIG_IDF_TARGET="esp32p4"\nCONFIG_ESP32P4_SELECTS_REV_LESS_V3=y\nCONFIG_ESP32P4_REV_MIN_100=y\nCONFIG_ESP32P4_REV_MIN_300=y\nCONFIG_ESPTOOLPY_FLASHSIZE_32MB=y\n', "rev1_3"), ('CONFIG_IDF_TARGET="esp32p4"\nCONFIG_ESP32P4_SELECTS_REV_LESS_V3=y\nCONFIG_ESP32P4_REV_MIN_100=y\n', "rev1_3"), ('CONFIG_IDF_TARGET="esp32p4"\nCONFIG_ESP32P4_SELECTS_REV_LESS_V3=y\nCONFIG_ESP32P4_REV_MIN_100=y\nCONFIG_ESPTOOLPY_FLASHSIZE_16MB=y\n', "rev1_3"), ('CONFIG_IDF_TARGET="esp32p4"\nCONFIG_ESP32P4_SELECTS_REV_LESS_V3=y\nCONFIG_ESP32P4_REV_MIN_100=y\nCONFIG_ESPTOOLPY_FLASHSIZE_16MB=y\nCONFIG_ESPTOOLPY_FLASHSIZE_32MB=y\n', "rev1_3")):
             (build / "sdkconfig").write_text(text, encoding="utf-8")
             try:
-                package.package_esp_idf(project, build, "v5.5.5", "default", profile, root / "bad")
+                package.package_esp_idf(project, build, "v6.1.1", "default", profile, root / "bad")
             except ValueError:
                 pass
             else:
@@ -131,7 +131,7 @@ def test_rejections() -> None:
             (build / "flasher_args.json").write_text(json.dumps({"flash_files": {"0x0": "bootloader/bootloader.bin", "0x1": "hello.bin"}}), encoding="utf-8")
             (build / "sdkconfig").write_text('CONFIG_IDF_TARGET="esp32p4"\nCONFIG_ESP32P4_SELECTS_REV_LESS_V3=y\nCONFIG_ESP32P4_REV_MIN_100=y\nCONFIG_ESPTOOLPY_FLASHSIZE_32MB=y\n', encoding="utf-8")
             try:
-                package.package_esp_idf(project, build, "v5.5.5", "default", "rev1_3", root / "bad")
+                package.package_esp_idf(project, build, "v6.1.1", "default", "rev1_3", root / "bad")
             except ValueError as error:
                 assert "overlapping" in str(error)
             else:

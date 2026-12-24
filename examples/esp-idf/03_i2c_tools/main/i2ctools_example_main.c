@@ -13,6 +13,7 @@
 #include "cmd_system.h"
 #include "cmd_i2ctools.h"
 #include "driver/i2c_master.h"
+#include "esp_board_manager.h"
 
 static const char *TAG = "i2c-tools";
 
@@ -64,14 +65,15 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_console_new_repl_usb_serial_jtag(&usbjtag_config, &repl_config, &repl));
 #endif
 
-    i2c_master_bus_config_t i2c_bus_config = {
-        .clk_source = I2C_CLK_SRC_DEFAULT,
-        .i2c_port = i2c_port,
-        .scl_io_num = i2c_gpio_scl,
-        .sda_io_num = i2c_gpio_sda,
-        .glitch_ignore_cnt = 7,
-        .flags.enable_internal_pullup = false,
-    };
+    // The console owns the bus because i2cconfig can recreate it at runtime.
+    i2c_master_bus_config_t *board_bus;
+    ESP_ERROR_CHECK(esp_board_manager_get_periph_config("i2c_master", (void **)&board_bus));
+    i2c_master_bus_config_t i2c_bus_config = *board_bus;
+    i2c_bus_config.i2c_port = i2c_port;
+    i2c_bus_config.scl_io_num = i2c_gpio_scl;
+    i2c_bus_config.sda_io_num = i2c_gpio_sda;
+    i2c_bus_config.intr_priority = 0;
+    i2c_bus_config.flags.enable_internal_pullup = false;
 
     ESP_ERROR_CHECK(i2c_new_master_bus(&i2c_bus_config, &tool_bus_handle));
 

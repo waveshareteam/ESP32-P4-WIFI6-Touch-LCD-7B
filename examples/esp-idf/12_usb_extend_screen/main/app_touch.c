@@ -5,7 +5,6 @@
  */
 
 #include "esp_log.h"
-#include "bsp/esp-bsp.h"
 #include "usb_extend_support/panel.h"
 #include "esp_lcd_touch.h"
 #include "app_usb.h"

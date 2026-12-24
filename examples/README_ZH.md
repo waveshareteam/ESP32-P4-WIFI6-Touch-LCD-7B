@@ -61,7 +61,6 @@ idf.py -p PORT flash monitor
 CAN/TWAI 草图。请参阅 [Arduino README](arduino/README_ZH.md) 获取开发板菜单设置
 和现场总线接线要求。
 
-按任务选择 ESP-IDF 示例时，请参阅[示例指南](../docs/EXAMPLES_GUIDE_ZH.md)。
 
 `build/`、`managed_components/`、`dependencies.lock` 和本地 `sdkconfig` 等生成输出
 已被忽略，不应提交。

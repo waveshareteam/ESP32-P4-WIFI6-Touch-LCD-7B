@@ -11,7 +11,7 @@ OV5647 MIPI-CSI 摄像头。
 - Arduino-ESP32 core `3.3.11`。
 - 开发板：`ESP32P4 Dev Module`（`esp32:esp32:esp32p4`）。
 - 菜单选项：
-  - `Chip Variant`：默认 rev3.x 硬件选 `After v3.00`；只有 rev1.3 硬件才选择 `Before v3.00`。
+  - `Chip Variant`：默认 rev3.x 硬件选 `v3.00 or newer`；只有 rev1.3 硬件才选择 `Before v3.00`。
   - `PSRAM`：`Enabled`
   - `Flash Size`：`32 MB`
   - `Flash Mode`：`QIO`
@@ -77,7 +77,7 @@ RGB565。`07_Camera_ISP_Tuning` 支持串口命令 `g`、`e`、`a`、`v`、`h`�
 
 ## 随仓库库文件
 
-- `displays/`：LCD-7B EK79007 显示、GT911 触摸、I2C 和串口日志支持
+- `board_config/`：LCD-7B EK79007 显示、GT911 触摸、I2C 和串口日志支持
 - `GFX_Library_for_Arduino`：支持 ESP32-P4 MIPI-DSI 的 Arduino_GFX
 - `lvgl` 与 `lv_conf.h`：供 `04_LVGLV9_Arduino` 使用的 LVGL 9
 

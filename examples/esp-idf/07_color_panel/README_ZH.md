@@ -1,28 +1,30 @@
-# 彩色面板
+# 07_color_panel
 
-[English](README.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-面向 1024 x 600 LCD 的底层 EK79007 MIPI-DSI 彩条测试。
+## 功能
 
-进入 LVGL 之前，可先用本示例验证 LCD 面板驱动。
+通过 RGB888 硬件测试图案检查 EK79007。
 
-## 硬件要求
+## 硬件需求
 
-- ESP32-P4-WIFI6-Touch-LCD-7B 开发板。
-- 用于烧录和串口监视器的 USB 线。
+ESP32-P4-WIFI6-Touch-LCD-7B 开发板和 USB 数据线。
 
-## 构建和烧录
+## 怎么运行
+
+在本目录激活 ESP-IDF v6.1.1 环境。
 
 ```bash
-cd examples/esp-idf/07_color_panel
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
 idf.py set-target esp32p4
-idf.py build
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-## 说明
+## 预期现象
 
-- 面板分辨率配置为 1024 x 600。
-- 示例直接使用 EK79007 MIPI-DSI 面板驱动。
-- 通过本底层显示检查后，可使用
-  [08_lvgl_display_panel](../08_lvgl_display_panel/) 验证触摸与 LVGL。
+屏幕显示竖向彩条。
+
+## 常见问题
+
+本测试每条 DSI 通道使用 900 Mbit/s，不单独驱动背光引脚。

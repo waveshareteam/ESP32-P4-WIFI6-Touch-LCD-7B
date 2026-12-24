@@ -16,7 +16,7 @@
 
 #include "sdkconfig.h"
 #include "usb_extend_err_check.h"
-#include "bsp/esp-bsp.h"
+#include "lcd7b.h"
 #include "usb_extend_support/panel.h"
 
 #include "driver/i2c_master.h"
@@ -24,7 +24,6 @@
 static const char *TAG = "usb_extend_panel";
 static usb_extend_display_on_trans_done_cb_t trans_done_cb;
 static usb_extend_display_on_vsync_cb_t vsync_cb;
-static esp_lcd_dsi_bus_handle_t mipi_dsi_bus = NULL;
 static esp_lcd_panel_io_handle_t mipi_dbi_io = NULL;
 static esp_lcd_panel_handle_t mipi_dpi_panel = NULL;
 
@@ -61,19 +60,15 @@ IRAM_ATTR static bool on_vsync(esp_lcd_panel_handle_t panel, esp_lcd_dpi_panel_e
 
 esp_err_t usb_extend_display_new(const usb_extend_display_config_t *config, esp_lcd_panel_handle_t *ret_panel, esp_lcd_panel_io_handle_t *ret_io)
 {
-    ESP_RETURN_ON_FALSE(config == NULL || config->dpi_fb_buf_num == CONFIG_BSP_LCD_DPI_BUFFER_NUMS,
-                        ESP_ERR_INVALID_ARG, TAG, "dpi frame-buffer count must match BSP configuration");
+    ESP_RETURN_ON_FALSE(config == NULL || config->dpi_fb_buf_num == CONFIG_EXAMPLE_LCD_BUF_COUNT,
+                        ESP_ERR_INVALID_ARG, TAG, "dpi frame-buffer count must match the configured display");
 
-    bsp_lcd_handles_t lcd_handles = {0};
-    BSP_ERROR_CHECK_RETURN_ERR(bsp_display_new_with_handles(NULL, &lcd_handles));
-    mipi_dsi_bus = lcd_handles.mipi_dsi_bus;
-    mipi_dbi_io = lcd_handles.io;
-    mipi_dpi_panel = lcd_handles.panel;
+    BSP_ERROR_CHECK_RETURN_ERR(lcd7b_panel(CONFIG_EXAMPLE_LCD_BUF_COUNT, &mipi_dpi_panel, &mipi_dbi_io));
 
     // register event callbacks
     esp_lcd_dpi_panel_event_callbacks_t cbs = {
         .on_color_trans_done = on_color_trans_done,
-        .on_refresh_done = on_vsync,
+        .on_frame_buf_complete = on_vsync,
     };
     ESP_ERROR_CHECK(esp_lcd_dpi_panel_register_event_callbacks(mipi_dpi_panel, &cbs, NULL));
 
@@ -109,14 +104,14 @@ esp_err_t usb_extend_display_register_callback(usb_extend_display_callback_t *ca
 esp_err_t usb_extend_touch_new(esp_lcd_touch_handle_t *ret_touch)
 {
     /* Initialize I2C */
-    BSP_ERROR_CHECK_RETURN_ERR(bsp_i2c_init());
-    i2c_bus_handle = bsp_i2c_get_handle();
-    ESP_RETURN_ON_FALSE(i2c_bus_handle != NULL, ESP_ERR_INVALID_STATE, TAG, "BSP I2C bus is unavailable");
+    BSP_ERROR_CHECK_RETURN_ERR(lcd7b_prepare_i2c());
+    BSP_ERROR_CHECK_RETURN_ERR(esp_board_periph_ref_handle("i2c_master", (void **)&i2c_bus_handle));
+    ESP_RETURN_ON_FALSE(i2c_bus_handle != NULL, ESP_ERR_INVALID_STATE, TAG, "I2C bus is unavailable");
 
     /* Initialize touch */
     esp_lcd_touch_config_t tp_cfg = {
-        .x_max = BSP_LCD_H_RES,
-        .y_max = BSP_LCD_V_RES,
+        .x_max = LCD7B_WIDTH,
+        .y_max = LCD7B_HEIGHT,
         .rst_gpio_num = GPIO_NUM_NC,
         .int_gpio_num = GPIO_NUM_NC,
         .levels = {
@@ -125,7 +120,7 @@ esp_err_t usb_extend_touch_new(esp_lcd_touch_handle_t *ret_touch)
         },
         .flags = {
             .swap_xy = 0,
-            // Match the managed Waveshare BSP touch-orientation defaults.
+            // Keep the USB input orientation on both touch controllers.
             .mirror_x = 1,
             .mirror_y = 1,
         },

@@ -1,30 +1,30 @@
-# How To Create Project
+# 01_how_to_create_project
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-Minimal ESP-IDF project template for ESP32-P4-WIFI6-Touch-LCD-7B.
+## What It Does
 
-This example contains only the project boilerplate and an empty `app_main()`.
-Use it as a clean starting point when creating a new board-specific ESP-IDF
-application.
+Provides a minimal project with an empty app_main.
 
 ## Hardware Required
 
-- ESP32-P4-WIFI6-Touch-LCD-7B board.
-- USB cable for flashing and serial monitor.
+ESP32-P4-WIFI6-Touch-LCD-7B board and USB data cable.
 
-## Build
+## How to Run
+
+Activate ESP-IDF v6.1.1 in this directory.
 
 ```bash
-cd examples/esp-idf/01_how_to_create_project
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
 idf.py set-target esp32p4
-idf.py build
+idf.py build flash monitor
 ```
 
-## Reuse Pattern
+## Expected Result
 
-- Keep the root `CMakeLists.txt`.
-- Put application source under `main/`.
-- Add board dependencies in `main/idf_component.yml` when the app needs the BSP.
-- Keep generated files such as `sdkconfig`, `build/`, and `managed_components/`
-  out of git.
+The boot log ends when app_main returns.
+
+## Troubleshooting
+
+Add your code in main/main.c to produce application output.

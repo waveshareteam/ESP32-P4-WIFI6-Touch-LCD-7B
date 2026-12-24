@@ -1,38 +1,31 @@
-# Wi-Fi Station
+# 05_wifistation
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-Wi-Fi station example using the board ESP32-C6 hosted Wi-Fi path.
+## What It Does
 
-The app connects to an access point configured through menuconfig and prints the
-assigned IP address.
+Connects to a 2.4 GHz access point through the ESP32-C6 over SDIO.
 
 ## Hardware Required
 
-- ESP32-P4-WIFI6-Touch-LCD-7B board.
-- USB cable for flashing and serial monitor.
-- 2.4 GHz Wi-Fi access point.
+ESP32-P4-WIFI6-Touch-LCD-7B board and USB data cable, plus a 2.4 GHz access point.
 
-## Configure Wi-Fi
+## How to Run
+
+Activate ESP-IDF v6.1.1 in this directory. Set the SSID and password under Example Configuration in menuconfig.
 
 ```bash
-cd examples/esp-idf/05_wifistation
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
 idf.py set-target esp32p4
 idf.py menuconfig
+idf.py build flash monitor
 ```
 
-Set `Example Configuration` > `WiFi SSID` and `WiFi Password`.
+## Expected Result
 
-## Build and Flash
+The station logs its assigned IP address.
 
-```bash
-idf.py build
-idf.py -p PORT flash monitor
-```
+## Troubleshooting
 
-Replace `PORT` with your board's serial port.
-
-CI compiles this example with ESP-IDF v5.5.5 and v6.0.2. The C6/ESP-Hosted
-runtime boundary remains: this compatibility pin and compile shim preserve
-source coverage but do not verify the existing coprocessor firmware or hardware
-runtime.
+Match the C6 firmware to ESP-Hosted 2.13.1 and Wi-Fi Remote 1.6.5. Redact credentials before sharing logs.

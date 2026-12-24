@@ -1,31 +1,30 @@
-# LVGL Demo v9
+# 09_lvgl_demo_v9
 
-[English](README.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-本示例在 ESP32-P4-WIFI6-Touch-LCD-7B 上运行 LVGL v9 widgets 演示。示例使用本板
-BSP，适配 1024 x 600 EK79007 MIPI-DSI 屏和 GT911 触摸。
+## 功能
 
-## 硬件要求
+在 7 英寸屏幕上运行 LVGL 9 控件演示。
 
-- ESP32-P4-WIFI6-Touch-LCD-7B 开发板。
-- 用于供电、烧录和串口监视器的 USB 线。
+## 硬件需求
 
-## 构建和烧录
+ESP32-P4-WIFI6-Touch-LCD-7B 开发板和 USB 数据线。
+
+## 怎么运行
+
+在本目录激活 ESP-IDF v6.1.1 环境。
 
 ```bash
-cd examples/esp-idf/09_lvgl_demo_v9
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
 idf.py set-target esp32p4
-idf.py build
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-将 `PORT` 替换为你的开发板串口。
+## 预期现象
 
-## 说明
+可点击控件并滚动浏览界面。
 
-- 示例依赖 `lvgl/lvgl` v9.2.x。
-- `main/main.c` 默认启用 `lv_demo_widgets()`，可按需切换到其他 LVGL demo。
-- 新 LVGL 应用建议优先从本示例开始。
+## 常见问题
 
-`sdkconfig`、`build/`、`managed_components/` 和 `dependencies.lock` 等生成文件
-会被忽略，不应提交。
+请保留 LVGL 配置中的控件演示选项。

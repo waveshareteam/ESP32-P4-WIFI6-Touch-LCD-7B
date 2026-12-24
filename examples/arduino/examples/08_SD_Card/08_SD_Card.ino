@@ -5,21 +5,15 @@
  *   CLK=GPIO43, CMD=GPIO44, D0=GPIO39, D1=GPIO40, D2=GPIO41, D3=GPIO42
  */
 #include <Arduino.h>
+#include <lcd7b_pins.h>
 #include <SD_MMC.h>
 #include <FS.h>
-
-#define SD_CLK 43
-#define SD_CMD 44
-#define SD_D0  39
-#define SD_D1  40
-#define SD_D2  41
-#define SD_D3  42
 
 void setup() {
   Serial.begin(115200);
   delay(500);
 
-  if (!SD_MMC.setPins(SD_CLK, SD_CMD, SD_D0, SD_D1, SD_D2, SD_D3)) {
+  if (!SD_MMC.setPins(lcd7b::sd_clk, lcd7b::sd_cmd, lcd7b::sd_d0, lcd7b::sd_d1, lcd7b::sd_d2, lcd7b::sd_d3)) {
     Serial.println("SD_MMC pin configuration failed");
     return;
   }

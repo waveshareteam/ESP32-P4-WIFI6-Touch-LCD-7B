@@ -12,7 +12,6 @@
 #include "freertos/task.h"
 #include "esp_err.h"
 #include "esp_lcd_panel_ops.h"
-#include "bsp/esp-bsp.h"
 
 #ifdef __cplusplus
 extern "C" {

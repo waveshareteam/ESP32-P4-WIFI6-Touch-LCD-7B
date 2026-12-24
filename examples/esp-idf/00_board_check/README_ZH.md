@@ -1,58 +1,30 @@
-# 开发板检查
+# 00_board_check
 
-[English](README.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-这是本仓库推荐的第一个 ESP-IDF 示例。
+## 功能
 
-它不需要外接模块、显示屏、摄像头、SD 卡、网络或音频 codec。示例只会通过串口监视器打印开发板和运行时信息，然后持续运行，方便初学者确认工具链、烧录流程和串口监视器都工作正常。
+启动后识别芯片并检查存储器。
 
-如果你的开发板使用早于 rev v3.0 的 ESP32-P4 早期工程样片，或者需要把量产构建固定到 rev v3.0/v3.1，请在烧录前阅读 [../../../docs/ESP32P4_REVISION_CONFIG_ZH.md](../../../docs/ESP32P4_REVISION_CONFIG_ZH.md)。
+## 硬件需求
 
-## 你将学到什么
+ESP32-P4-WIFI6-Touch-LCD-7B 开发板和 USB 数据线。
 
-- 如何构建和烧录 ESP-IDF 工程。
-- 如何确认目标芯片是 `esp32p4`。
-- 如何从串口输出读取芯片、Flash、PSRAM 和堆信息。
-- 如何在进入外设示例前确认芯片版本系列。
-- 如何保持串口监视器打开并观察周期日志。
+## 怎么运行
 
-## 硬件要求
-
-- 一块受支持的 ESP32-P4 开发板。
-- 用于烧录和串口监视器的 USB 线。
-
-不需要其他硬件。
-
-## 构建和烧录
+在本目录激活 ESP-IDF v6.1.1 环境。
 
 ```bash
-cd examples/esp-idf/00_board_check
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
 idf.py set-target esp32p4
-idf.py build
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-将 `PORT` 替换为你的串口，例如 Windows 上的 `COMx` 或 Linux 上的 `/dev/ttyACMx`。
+## 预期现象
 
-## 预期输出
+串口显示芯片修订版、Flash 和堆内存大小。
 
-串口监视器应显示类似输出：
+## 常见问题
 
-```text
-========================================
- ESP32-P4-WIFI6-Touch-LCD-7B Board Check
-========================================
-IDF target: esp32p4
-CPU cores: 2
-Flash size: 16 MB
-PSRAM: initialized
-Board check is running. Open the serial monitor and confirm this output.
-```
-
-示例每五秒打印一次 `alive` 日志。如果能看到该日志，说明你的构建、烧录和监视流程已经可以用于其他示例。
-
-## 下一步
-
-- 运行 [02_hello_world](../02_hello_world/)，查看经典 ESP-IDF hello world。
-- 如果想扫描 I2C 设备，运行 [03_i2c_tools](../03_i2c_tools/)。
-- 阅读 [../../../docs/EXAMPLES_GUIDE_ZH.md](../../../docs/EXAMPLES_GUIDE_ZH.md)，为你的开发板选择下一个示例。
+换板前请核对[芯片版本配置](../../../docs/ESP32P4_REVISION_CONFIG_ZH.md)。

@@ -27,7 +27,7 @@
 #include "src/draw/sw/lv_draw_sw.h"
 #include "usb_extend_lvgl.h"
 #include "usb_extend_err_check.h"
-#include "bsp/esp-bsp.h"
+#include "lcd7b.h"
 #include "usb_extend_support/panel.h"
 
 #define ALIGN_UP_BY(num, align) (((num) + ((align) - 1)) & ~((align) - 1))
@@ -50,7 +50,7 @@ static void flush_callback(lv_display_t *disp, const lv_area_t *area, uint8_t *c
     /* Action after last area refresh */
     if (lv_disp_flush_is_last(disp)) {
         /* Switch the current RGB frame buffer to `color_p` */
-        esp_lcd_panel_draw_bitmap(panel_handle, 0, 0, BSP_LCD_H_RES, BSP_LCD_V_RES, color_p);
+        esp_lcd_panel_draw_bitmap(panel_handle, 0, 0, LCD7B_WIDTH, LCD7B_HEIGHT, color_p);
 
         /* Waiting for the last frame buffer to complete transmission */
         ulTaskNotifyValueClear(NULL, ULONG_MAX);

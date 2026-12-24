@@ -1,0 +1,4 @@
+version: "1.0"
+description: Keep the audio demo and its embedded PCM in the original 1 MiB app slot
+apply:
+  - audio_only.yaml

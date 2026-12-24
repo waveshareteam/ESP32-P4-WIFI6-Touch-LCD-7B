@@ -15,9 +15,9 @@ import json
 
 ROOT = Path(__file__).resolve().parents[2]
 USB_ROOT = ROOT / "examples/esp-idf/12_usb_extend_screen"
-WLAN_PAGE_HEADER = ROOT / "firmware/brookesia/components/Settings/ui/WlanPage.hpp"
-WLAN_PAGE_SOURCE = ROOT / "firmware/brookesia/components/Settings/ui/WlanPage.cpp"
-FIRMWARE_ROOT = ROOT / "firmware/brookesia"
+WLAN_PAGE_HEADER = ROOT / "examples/factory/components/Settings/ui/WlanPage.hpp"
+WLAN_PAGE_SOURCE = ROOT / "examples/factory/components/Settings/ui/WlanPage.cpp"
+FIRMWARE_ROOT = ROOT / "examples/factory"
 FIRMWARE_BOARD_ROOT = FIRMWARE_ROOT / "components/board"
 BOARD_CODEC_SOURCE = FIRMWARE_BOARD_ROOT / "src/board_codec.c"
 BOARD_DISPLAY_SOURCE = FIRMWARE_BOARD_ROOT / "src/board_display.c"
@@ -45,7 +45,7 @@ USB_MAIN_PHY_SOURCES = (
 )
 USB_COMPONENT_CMAKE = USB_ROOT / "components/usb_device_uac/CMakeLists.txt"
 USB_COMPONENT_SOURCE = USB_ROOT / "components/usb_device_uac/usb_device_uac.c"
-USB_WORKFLOW = ROOT / ".github/workflows/esp-idf-examples.yml"
+USB_WORKFLOW = ROOT / ".github/workflows/flasher.yml"
 WIFI_MANIFEST = ROOT / "examples/esp-idf/05_wifistation/main/idf_component.yml"
 WIFI_MAIN_CMAKE = ROOT / "examples/esp-idf/05_wifistation/main/CMakeLists.txt"
 WIFI_READMES = (
@@ -73,10 +73,10 @@ BROOKESIA_LCD_LOCAL_OVERRIDE_COMPONENT_FILES = (
     BROOKESIA_ROOT / "components/esp_lcd_ek79007/CMakeLists.txt",
     BROOKESIA_ROOT / "components/esp_lcd_ek79007/include/esp_lcd_ek79007.h",
     BROOKESIA_ROOT / "components/esp_lcd_ek79007/esp_lcd_ek79007.c",
-    ROOT / "firmware/brookesia/components/esp_lcd_ek79007/idf_component.yml",
-    ROOT / "firmware/brookesia/components/esp_lcd_ek79007/CMakeLists.txt",
-    ROOT / "firmware/brookesia/components/esp_lcd_ek79007/include/esp_lcd_ek79007.h",
-    ROOT / "firmware/brookesia/components/esp_lcd_ek79007/esp_lcd_ek79007.c",
+    ROOT / "examples/factory/components/esp_lcd_ek79007/idf_component.yml",
+    ROOT / "examples/factory/components/esp_lcd_ek79007/CMakeLists.txt",
+    ROOT / "examples/factory/components/esp_lcd_ek79007/include/esp_lcd_ek79007.h",
+    ROOT / "examples/factory/components/esp_lcd_ek79007/esp_lcd_ek79007.c",
 )
 USB_SUPPORT_ROOT = USB_ROOT / "common_components/usb_extend_support"
 USB_SUPPORT_CMAKE = USB_SUPPORT_ROOT / "CMakeLists.txt"
@@ -157,14 +157,14 @@ def test_boundaries() -> None:
 
 
 def test_source_invariants() -> None:
-    profiles = json.loads((ROOT / "config/esp32p4_revision_profiles.json").read_text(encoding="utf-8"))
+    profiles = json.loads((ROOT / "examples/config/esp32p4_revision_profiles.json").read_text(encoding="utf-8"))
     assert profiles["default_profile"] == "rev3_x"
     assert set(profiles["profiles"]) == {"rev1_3", "rev3_x"}
     assert profiles["profiles"]["rev1_3"]["arduino_chip_variant"] == "prev3"
     assert profiles["profiles"]["rev3_x"]["arduino_chip_variant"] == "postv3"
-    assert not any((ROOT / "config" / name).exists() for name in ("esp32p4_rev_pre_v3.defaults", "esp32p4_rev_v3_0.defaults", "esp32p4_rev_v3_1.defaults"))
-    assert "CONFIG_ESP32P4_REV_MIN_100=y" in (ROOT / "config/esp32p4_rev1_3.defaults").read_text(encoding="utf-8")
-    assert "CONFIG_ESP32P4_REV_MIN_300=y" in (ROOT / "config/esp32p4_rev3_x.defaults").read_text(encoding="utf-8")
+    assert not any((ROOT / "examples/config" / name).exists() for name in ("esp32p4_rev_pre_v3.defaults", "esp32p4_rev_v3_0.defaults", "esp32p4_rev_v3_1.defaults"))
+    assert "CONFIG_ESP32P4_REV_MIN_100=y" in (ROOT / "examples/config/esp32p4_rev1_3.defaults").read_text(encoding="utf-8")
+    assert "CONFIG_ESP32P4_REV_MIN_300=y" in (ROOT / "examples/config/esp32p4_rev3_x.defaults").read_text(encoding="utf-8")
     for project in (ROOT / "examples/esp-idf").iterdir():
         if project.is_dir() and (project / "CMakeLists.txt").is_file():
             defaults = project / "sdkconfig.defaults"
@@ -189,7 +189,7 @@ def test_source_invariants() -> None:
     assert "CONFIG_ESP32P4_REV_MIN_100=y" not in usb_defaults
     assert usb_defaults.count("CONFIG_ESPTOOLPY_FLASHSIZE_32MB=y") == 1
     for profile in ("esp32p4_rev1_3.defaults", "esp32p4_rev3_x.defaults"):
-        profile_text = (ROOT / "config" / profile).read_text(encoding="utf-8")
+        profile_text = (ROOT / "examples/config" / profile).read_text(encoding="utf-8")
         assert profile_text.count("CONFIG_ESPTOOLPY_FLASHSIZE_32MB=y") == 1
         assert "CONFIG_ESPTOOLPY_FLASHSIZE_2MB=y" not in profile_text
         assert "CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y" not in profile_text
@@ -201,8 +201,8 @@ def test_source_invariants() -> None:
     assert "speed = 52000000L;" in arduino_dsi_source
     assert "DEFAULT_MIPI_DSI_LANE_BIT_RATE_MBPS 1000" in arduino_dsi_header
 
-    arduino_gt911_source = (ROOT / "examples/arduino/libraries/displays/gt911.cpp").read_text(encoding="utf-8")
-    arduino_gt911_header = (ROOT / "examples/arduino/libraries/displays/gt911.h").read_text(encoding="utf-8")
+    arduino_gt911_source = (ROOT / "examples/arduino/libraries/board_config/gt911.cpp").read_text(encoding="utf-8")
+    arduino_gt911_header = (ROOT / "examples/arduino/libraries/board_config/gt911.h").read_text(encoding="utf-8")
     primary_probe = "i2c_master_probe(port.bus, ESP_LCD_TOUCH_IO_I2C_GT911_ADDRESS, 100)"
     backup_probe = "i2c_master_probe(port.bus, ESP_LCD_TOUCH_IO_I2C_GT911_ADDRESS_BACKUP, 100)"
     assert arduino_gt911_source.index(primary_probe) < arduino_gt911_source.index(backup_probe)
@@ -211,19 +211,19 @@ def test_source_invariants() -> None:
     assert "ESP_ERROR_CHECK(esp_lcd_new_panel_io_i2c" not in arduino_gt911_source
     assert "EXAMPLE_PIN_NUM_TOUCH_RST       (GPIO_NUM_NC)" in arduino_gt911_header
     assert "EXAMPLE_PIN_NUM_TOUCH_INT       (GPIO_NUM_NC)" in arduino_gt911_header
-    arduino_workflow = (ROOT / ".github/workflows/arduino-examples.yml").read_text(encoding="utf-8")
+    arduino_workflow = (ROOT / ".github/product.json").read_text(encoding="utf-8")
     assert "ChipVariant=postv3" in arduino_workflow
     assert "ChipVariant=prev3" not in arduino_workflow
     drawing_source = (ROOT / "examples/arduino/examples/03_Drawing_board/03_Drawing_board.ino").read_text(encoding="utf-8")
     lvgl_source = (ROOT / "examples/arduino/examples/04_LVGLV9_Arduino/04_LVGLV9_Arduino.ino").read_text(encoding="utf-8")
     assert "if (tp_handle == NULL)" in drawing_source
     assert "if (tp_handle == NULL)" in lvgl_source
-    firmware_defaults = (ROOT / "firmware/brookesia/sdkconfig.defaults").read_text(encoding="utf-8")
+    firmware_defaults = (ROOT / "examples/factory/sdkconfig.defaults").read_text(encoding="utf-8")
     assert firmware_defaults.count("CONFIG_ESPTOOLPY_FLASHSIZE_32MB=y") == 1
     assert "CONFIG_ESPTOOLPY_FLASHSIZE_2MB=y" not in firmware_defaults
     assert "CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y" not in firmware_defaults
     assert "CONFIG_PARTITION_TABLE_OFFSET=0x9000" in firmware_defaults
-    partitions = (ROOT / "firmware/brookesia/partitions.csv").read_text(encoding="utf-8")
+    partitions = (ROOT / "examples/factory/partitions.csv").read_text(encoding="utf-8")
     assert "nvsfactory, data,   nvs,        ,     200K," in partitions
     assert "nvs,        data,   nvs,        ,     840K," in partitions
     assert "otadata,    data,   ota,        ,     0x2000," in partitions
@@ -309,12 +309,10 @@ def test_source_invariants() -> None:
     assert config_len.count("TUD_AUDIO_DEVICE_DESC_LEN") == 1
 
     workflow = USB_WORKFLOW.read_text(encoding="utf-8")
-    assert "command: |" in workflow
-    assert "command: >-" not in workflow
-    assert "config/esp32p4_rev3_x.defaults" in workflow
-    assert 'idf.py -D "SDKCONFIG=${PWD}/build/${{ matrix.config_id }}/sdkconfig" -B "build/${{ matrix.config_id }}" set-target esp32p4 build' in workflow
-    assert 'export SDKCONFIG="build/${{ matrix.config_id }}/sdkconfig"' not in workflow
-    assert not (ROOT / ".github/workflows/product-firmware.yml").exists()
+    assert 'idf.py -C "$PROJECT" bmgr -b "$BOARD"' in workflow
+    assert "examples/config/esp32p4_rev3_x.defaults" in workflow
+    assert 'idf.py -C "$PROJECT" set-target esp32p4 build' in workflow
+    assert 'cp "$PROJECT/sdkconfig" "$PROJECT/build/sdkconfig"' in workflow
 
     main_cmake = USB_MAIN_CMAKE.read_text(encoding="utf-8")
     component_cmake = USB_COMPONENT_CMAKE.read_text(encoding="utf-8")
@@ -346,29 +344,27 @@ def test_source_invariants() -> None:
         assert '#include "esp_private/usb_phy.h"' in path.read_text(encoding="utf-8")
 
     wifi_manifest = WIFI_MANIFEST.read_text(encoding="utf-8")
-    assert 'version: "==1.2.5"' in wifi_manifest
-    assert 'version: "1.4.*"' in wifi_manifest
-    assert "esp_interface.h" in wifi_manifest
-    assert "esp_hosted 1.4.*" in wifi_manifest
-    wifi_cmake = WIFI_MAIN_CMAKE.read_text(encoding="utf-8")
-    assert "PRIV_REQUIRES esp_wifi esp_driver_sdmmc nvs_flash" in wifi_cmake
-    assert "if(IDF_VERSION_MAJOR GREATER_EQUAL 6)" in wifi_cmake
-    assert "idf_component_get_property(esp_hosted_lib espressif__esp_hosted COMPONENT_LIB)" in wifi_cmake
-    assert "idf_component_get_property(sdmmc_driver_lib esp_driver_sdmmc COMPONENT_LIB)" in wifi_cmake
-    assert "target_link_libraries(${esp_hosted_lib} PRIVATE ${sdmmc_driver_lib})" in wifi_cmake
-    assert "transitive SDMMC include" in wifi_cmake
+    for project in (WIFI_MANIFEST, FIRMWARE_ROOT / "main/idf_component.yml"):
+        text = project.read_text(encoding="utf-8")
+        assert 'espressif/esp_wifi_remote: "==1.6.5"' in text
+        assert 'espressif/esp_hosted: "==2.13.1"' in text
+        defaults = (project.parents[1] / "sdkconfig.defaults").read_text()
+        assert "CONFIG_SLAVE_IDF_TARGET_ESP32C6=y" in defaults
+        assert "CONFIG_ESP_HOSTED_SDIO_SLOT_1=y" in defaults
+        assert "CONFIG_ESP_HOSTED_SDIO_CLOCK_FREQ_KHZ=40000" in defaults
+    assert "PRIV_REQUIRES esp_wifi esp_driver_sdmmc nvs_flash" in WIFI_MAIN_CMAKE.read_text()
 
     codec_manifest = CODEC_MANIFEST.read_text(encoding="utf-8")
     codec_cmake = CODEC_MAIN_CMAKE.read_text(encoding="utf-8")
     codec_source = CODEC_SOURCE.read_text(encoding="utf-8")
     codec_kconfig = (CODEC_SOURCE.parent / "Kconfig.projbuild").read_text(encoding="utf-8")
-    assert 'version: "==3.0.1"' in codec_manifest
+    assert 'waveshare/waveshare_boards: "==0.3.9"' in codec_manifest
     assert "espressif/es8311" not in codec_manifest
     assert "espressif/esp_lvgl_port" not in codec_manifest
-    assert "PRIV_REQUIRES" not in codec_cmake
+    assert "PRIV_REQUIRES lcd7b" in codec_cmake
     assert "IDF_VERSION_MAJOR" not in codec_cmake
-    assert "bsp_audio_codec_speaker_init()" in codec_source
-    assert "bsp_audio_codec_microphone_init()" in codec_source
+    assert "lcd7b_codec(false)" in codec_source
+    assert "lcd7b_codec(true)" in codec_source
     assert "esp_codec_dev_open" in codec_source
     assert "esp_codec_dev_write" in codec_source
     assert '#include "driver/gpio.h"' not in codec_source
@@ -376,26 +372,11 @@ def test_source_invariants() -> None:
     assert "config EXAMPLE_MODE_ECHO" in codec_kconfig
     assert "config EXAMPLE_MIC_GAIN_DB" in codec_kconfig
 
-    wifi_readme, wifi_readme_zh = (path.read_text(encoding="utf-8") for path in WIFI_READMES)
-    wifi_readme_normalized = " ".join(wifi_readme.split())
-    assert "ESP-IDF v5.5.5 and v6.0.2" in wifi_readme
-    assert "C6/ESP-Hosted" in wifi_readme
-    assert "compatibility pin and compile shim preserve source coverage" in wifi_readme_normalized
-    assert "do not verify the existing coprocessor firmware or hardware runtime" in wifi_readme_normalized
-    assert "ESP-IDF v5.5.5 和 v6.0.2" in wifi_readme_zh
-    assert "C6/ESP-Hosted 运行边界" in wifi_readme_zh
-    assert "兼容固定和编译垫片仅保留源码覆盖" in wifi_readme_zh
-    assert "尚未验证现有协处理器固件或硬件运行时" in wifi_readme_zh
-
-    codec_readme, codec_readme_zh = (path.read_text(encoding="utf-8") for path in CODEC_READMES)
-    assert "ESP-IDF v5.5.5 and v6.0.2" in codec_readme
-    assert "managed BSP" in codec_readme
-    assert "`esp_codec_dev`" in codec_readme
-    assert "Compilation does not verify audio runtime behavior" in codec_readme
-    assert "ESP-IDF v5.5.5 和 v6.0.2" in codec_readme_zh
-    assert "管理型开发板 BSP" in codec_readme_zh
-    assert "`esp_codec_dev`" in codec_readme_zh
-    assert "编译不代表已在硬件上验证音频运行行为" in codec_readme_zh
+    for pair in (WIFI_READMES, CODEC_READMES, BROOKESIA_READMES, USB_READMES):
+        for readme in pair:
+            text = readme.read_text()
+            assert "idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b" in text
+            assert text.count("\n## ") == 5
 
     brookesia_manifest = BROOKESIA_MANIFEST.read_text(encoding="utf-8")
     brookesia_main_cmake = BROOKESIA_MAIN_CMAKE.read_text(encoding="utf-8")
@@ -404,8 +385,8 @@ def test_source_invariants() -> None:
     brookesia_app_manifest = BROOKESIA_APP_MANIFEST.read_text(encoding="utf-8")
     brookesia_app_source = BROOKESIA_APP_SOURCE.read_text(encoding="utf-8")
 
-    assert 'idf: ">=5.5"' in brookesia_manifest
-    assert 'waveshare/esp32_p4_wifi6_touch_lcd_7b:\n    version: "==3.0.1"' in brookesia_manifest
+    assert 'idf: "==6.1.1"' in brookesia_manifest
+    assert 'lvgl/lvgl: "==9.5.0"' in brookesia_manifest
     assert "espressif/esp-brookesia" not in brookesia_manifest
     assert 'SRCS "main.cpp"' in brookesia_main_cmake
     assert "get_component_library(\"lvgl\" LVGL_LIB)" in brookesia_main_cmake
@@ -438,13 +419,13 @@ def test_source_invariants() -> None:
     assert 'espressif/esp_lcd_ek79007:\n    version: "*"' not in usb_support_manifest
     assert 'version: "^0.1.0"' not in usb_support_manifest
     assert "natively supports the IDF 6 MIPI/DMA2D layout" in usb_support_manifest
-    assert "keeps the dual matrix reproducible" in usb_support_manifest
-    assert 'espressif/esp_lcd_touch:\n    # Keep the custom USB/LVGL touch bridge reproducible on both supported IDF lines.\n    version: "==1.2.1"\n    public: true' in usb_support_manifest
+    assert 'espressif/esp_lcd_touch:' in usb_support_manifest
+    assert 'version: "==1.2.1"' in usb_support_manifest
     assert 'espressif/esp_lcd_touch_gt911:\n    version: "==1.2.0~3"\n    public: true' in usb_support_manifest
     assert 'espressif/esp_lcd_touch_ft5x06:\n    version: "==1.1.0~2"\n    public: true' in usb_support_manifest
     assert all(not path.exists() for path in USB_TOUCH_LOCAL_OVERRIDE_COMPONENT_DIRS)
-    assert 'waveshare/esp32_p4_wifi6_touch_lcd_7b:\n    version: "==3.0.1"' in usb_main_manifest
-    assert 'waveshare/esp32_p4_wifi6_touch_lcd_7b:\n    # The extension composes the managed board APIs; it does not replace the board BSP.\n    version: "==3.0.1"' in usb_support_manifest
+    assert 'waveshare/waveshare_boards: "==0.3.9"' in usb_main_manifest
+    assert 'lvgl/lvgl:\n    version: "==9.5.0"' in usb_support_manifest
     assert "espressif/esp_lvgl_port" not in usb_main_manifest + usb_support_manifest
     assert 'usb_extend_support:\n    override_path: "../common_components/usb_extend_support"' in usb_main_manifest
     for dependency in ("driver", "esp_driver_i2s", "esp_driver_i2c", "esp_driver_sdmmc", "esp_driver_gpio", "esp_driver_ledc"):
@@ -462,15 +443,10 @@ def test_source_invariants() -> None:
         "gpio_set_level(33, 1)",
     ):
         assert old_symbol not in usb_panel
-    assert "bsp_display_new_with_handles(NULL, &lcd_handles)" in usb_panel
-    assert "bsp_lcd_handles_t lcd_handles = {0};" in usb_panel
-    assert "mipi_dsi_bus = lcd_handles.mipi_dsi_bus;" in usb_panel
-    assert "mipi_dbi_io = lcd_handles.io;" in usb_panel
-    assert "mipi_dpi_panel = lcd_handles.panel;" in usb_panel
-    assert "config == NULL || config->dpi_fb_buf_num == CONFIG_BSP_LCD_DPI_BUFFER_NUMS" in usb_panel
-    assert "CONFIG_BSP_LCD_DPI_BUFFER_NUMS=3" in USB_SDKCONFIG_DEFAULTS.read_text(encoding="utf-8")
+    assert "lcd7b_panel(CONFIG_EXAMPLE_LCD_BUF_COUNT" in usb_panel
+    assert "config == NULL || config->dpi_fb_buf_num == CONFIG_EXAMPLE_LCD_BUF_COUNT" in usb_panel
     assert "CONFIG_EXAMPLE_LCD_BUF_COUNT=3" in USB_SDKCONFIG_DEFAULTS.read_text(encoding="utf-8")
-    assert "bsp_i2c_get_handle();" in usb_panel
+    assert 'esp_board_periph_ref_handle("i2c_master"' in usb_panel
     assert "i2c_bus_handle != NULL" in usb_panel
     assert ".mirror_x = 1," in usb_panel
     assert ".mirror_y = 1," in usb_panel
@@ -486,8 +462,7 @@ def test_source_invariants() -> None:
         assert "esp_dma_capable_calloc(1, buffer_size, &dma_mem_info, &buf1, &buffer_size)" in text
     assert '#include "esp_dma_utils.h"' not in USB_APP_LCD.read_text(encoding="utf-8")
 
-    # Online-BSP ownership contracts: no local component may reuse the managed
-    # board identity, and every adapter explicitly pins the same BSP release.
+    # Keep the shared board definition external to every application.
     local_bsp_component_dirs = (
         ROOT / "examples/esp-idf/08_lvgl_display_panel/components/bsp_extra",
         ROOT / "examples/esp-idf/09_lvgl_demo_v9/components/bsp_extra",
@@ -499,50 +474,26 @@ def test_source_invariants() -> None:
     assert not (FIRMWARE_ROOT / "components/esp32_p4_wifi6_touch_lcd_7b").exists()
     firmware_board_manifest = (FIRMWARE_BOARD_ROOT / "idf_component.yml").read_text(encoding="utf-8")
     assert "esp_board_manager for ESP32-P4-WIFI6-Touch-LCD-7B" in firmware_board_manifest
-    assert "espressif/esp_board_manager:" in firmware_board_manifest
+    assert "esp_board_manager" in (FIRMWARE_BOARD_ROOT / "CMakeLists.txt").read_text()
     assert "waveshare/waveshare_boards:" in (FIRMWARE_ROOT / "main/idf_component.yml").read_text(encoding="utf-8")
     assert not (USB_ROOT / "common_components/esp32_p4_wifi6_touch_lcd_7b_usb_bsp").exists()
     assert not (ROOT / "components/product_display").exists()
-    local_bsp_implementation_roots = (FIRMWARE_BOARD_ROOT,)
-    first_party_code = "\n".join(
-        path.read_text(encoding="utf-8", errors="replace")
-        for path in ROOT.rglob("*")
-        if path.is_file()
-        and (path.suffix in {".c", ".cc", ".cpp", ".h", ".hpp"} or path.name == "CMakeLists.txt")
-        and not {".git", "build", "managed_components"}.intersection(path.parts)
-        and not any(path.is_relative_to(root) for root in local_bsp_implementation_roots)
-    )
-    for direct_adapter_api in (
-        "esp_lv_adapter_init(",
-        "esp_lv_adapter_register_display(",
-        "esp_lv_adapter_register_touch(",
-        "esp_lv_adapter_start(",
-        "esp_lv_adapter_lock(",
-        "esp_lv_adapter_unlock(",
-        "BSP_CONFIG_NO_GRAPHIC_LIB",
-    ):
-        assert direct_adapter_api not in first_party_code
-    managed_bsp_manifests = tuple(
-        path for path in ROOT.rglob("idf_component.yml")
-        if "waveshare/esp32_p4_wifi6_touch_lcd_7b:" in path.read_text(encoding="utf-8")
-    )
-    assert {path.relative_to(ROOT).as_posix() for path in managed_bsp_manifests} == {
-        "examples/esp-idf/06_i2s_codec/main/idf_component.yml",
-        "examples/esp-idf/08_lvgl_display_panel/main/idf_component.yml",
-        "examples/esp-idf/09_lvgl_demo_v9/main/idf_component.yml",
-        "examples/esp-idf/11_esp_brookesia_phone/main/idf_component.yml",
-        "examples/esp-idf/12_usb_extend_screen/common_components/usb_extend_support/idf_component.yml",
-        "examples/esp-idf/12_usb_extend_screen/main/idf_component.yml",
-        "examples/esp-idf/18_mp4_player/main/idf_component.yml",
-    }
-    for manifest in managed_bsp_manifests:
-        text = manifest.read_text(encoding="utf-8")
-        assert "waveshare/esp32_p4_wifi6_touch_lcd_7b:" in text
-        assert 'version: "==3.0.1"' in text
-        assert 'version: "==2.0.0"' not in text
-        assert "espressif/esp_lvgl_port:" not in text
-        bsp_contract = text.split("waveshare/esp32_p4_wifi6_touch_lcd_7b:", 1)[1].split("\n  ", 1)[0]
-        assert "override_path" not in bsp_contract
+    projects = [FIRMWARE_ROOT, *(ROOT / "examples/esp-idf").glob("[0-9][0-9]_*")]
+    for project in projects:
+        manifest = (project / "main/idf_component.yml").read_text()
+        assert 'waveshare/waveshare_boards: "==0.3.9"' in manifest, project
+        assert "waveshare/esp32_p4_wifi6_touch_lcd_7b:" not in manifest
+    adapter = ROOT / "examples/common/lcd7b"
+    devices = (adapter / "lcd7b.c").read_text()
+    assert 'esp_board_manager_init_device_by_name("display_lcd")' in devices
+    assert "esp_board_manager_init_device_by_name(name)" in devices
+    assert "I2S_COMM_MODE_STD" in devices and "I2S_STD_CLK_DEFAULT_CONFIG(22050)" in devices
+    gui = (adapter / "lcd7b_lvgl.c").read_text()
+    assert "ESP_LV_ADAPTER_DEFAULT_CONFIG()" in gui
+    assert "touch.touch_config.rst_gpio_num = GPIO_NUM_NC" in gui
+    assert "touch.touch_config.flags.mirror_x = true" in gui
+    assert "touch.touch_config.flags.mirror_y = true" in gui
+    assert "scl_speed_hz = 400000" in gui
 
     display_cfg_files = (
         ROOT / "examples/esp-idf/08_lvgl_display_panel/main/main.c",
@@ -553,9 +504,8 @@ def test_source_invariants() -> None:
         text = path.read_text(encoding="utf-8")
         assert '#include "product_display.h"' not in text
         assert "product_display_" not in text
-        assert "bsp_display_cfg_t cfg" in text
-        assert "ESP_LV_ADAPTER_DEFAULT_CONFIG()" in text
-        assert "bsp_display_start_with_config(&cfg)" in text
+        assert "lcd7b_start_lvgl(" in text
+        assert "lcd7b_backlight_on()" in text
         assert "lvgl_port_cfg" not in text
         assert "BSP_LCD_DRAW_BUFF" not in text
     for path in display_cfg_files[:2]:
@@ -648,11 +598,11 @@ def test_source_invariants() -> None:
         )
         assert "managed_components" not in demo_cmake
         assert "GLOB_RECURSE" not in demo_cmake
-        assert "REQUIRES esp32_p4_wifi6_touch_lcd_7b lvgl__lvgl" in demo_cmake
+        assert "REQUIRES lcd7b lvgl__lvgl" in demo_cmake
 
     example_defaults = (BROOKESIA_ROOT / "sdkconfig.defaults").read_text(encoding="utf-8")
-    assert "CONFIG_BSP_LCD_DPI_BUFFER_NUMS=2" in example_defaults
-    firmware_defaults = (ROOT / "firmware/brookesia/sdkconfig.defaults").read_text(encoding="utf-8")
+    assert "ESP_LV_ADAPTER_TEAR_AVOID_MODE_DOUBLE_DIRECT, 2)" in display_cfg_files[2].read_text()
+    firmware_defaults = (ROOT / "examples/factory/sdkconfig.defaults").read_text(encoding="utf-8")
     # A larger L2 cache comes out of internal RAM, which Wi-Fi TX buffers depend on.
     assert "CONFIG_CACHE_L2_CACHE_256KB" not in firmware_defaults
     assert "CONFIG_ESP_BROOKESIA_ENABLE_SERVICES=y" in firmware_defaults
@@ -664,8 +614,8 @@ def test_source_invariants() -> None:
     lock_contract_files = display_cfg_files[:3]
     for path in lock_contract_files:
         text = path.read_text(encoding="utf-8")
-        assert "bsp_display_lock(" in text, path
-        assert "bsp_display_unlock(" in text, path
+        assert "esp_lv_adapter_lock(" in text, path
+        assert "esp_lv_adapter_unlock(" in text, path
         assert "product_display_" not in text, path
 
     source_boundary_files = tuple(
@@ -678,11 +628,11 @@ def test_source_invariants() -> None:
     assert "bsp_board_extra.h" not in source_boundary_text
     assert "bsp_extra" not in source_boundary_text
     assert "esp32_p4_wifi6_touch_lcd_7b_usb_bsp" not in source_boundary_text
-    assert '"bsp/esp-bsp.h"' in USB_SUPPORT_PANEL.read_text(encoding="utf-8")
+    assert '"lcd7b.h"' in USB_SUPPORT_PANEL.read_text(encoding="utf-8")
     usb_app_lcd = USB_APP_LCD.read_text(encoding="utf-8")
     assert "usb_extend_display_new" in usb_app_lcd
     assert "bsp_display_brightness_init" not in usb_app_lcd
-    assert "bsp_display_backlight_on" in usb_app_lcd
+    assert "lcd7b_backlight_on" in usb_app_lcd
     assert "usb_extend_touch_new" in USB_TOUCH_APP.read_text(encoding="utf-8")
     for path in (USB_TOUCH_APP,) + USB_LVGL_PORTS:
         text = path.read_text(encoding="utf-8")
@@ -703,31 +653,12 @@ def test_source_invariants() -> None:
     assert "lv_indev_get_user_data(indev_drv)" in usb_lvgl_v9
     assert "lv_indev_get_user_data(indev);" not in usb_lvgl_v9
 
-    brookesia_readme, brookesia_readme_zh = (path.read_text(encoding="utf-8") for path in BROOKESIA_READMES)
-    brookesia_readme_normalized = " ".join(brookesia_readme.split())
-    brookesia_readme_zh_normalized = " ".join(brookesia_readme_zh.split())
-    assert "LVGL 9" in brookesia_readme_normalized
-    assert "brookesia_app_squareline_demo" in brookesia_readme_normalized
-    assert "ESP-Brookesia 0.4.2" not in brookesia_readme_normalized
-    assert "SPIFFS" not in brookesia_readme_normalized
-    assert "LVGL 9" in brookesia_readme_zh_normalized
-    assert "brookesia_app_squareline_demo" in brookesia_readme_zh_normalized
-    assert "ESP-Brookesia 0.4.2" not in brookesia_readme_zh_normalized
-    assert "SPIFFS" not in brookesia_readme_zh_normalized
+    for path in BROOKESIA_READMES:
+        assert "LVGL 9" in path.read_text()
+        assert "brookesia_app_squareline_demo" in path.read_text()
+    for path in USB_READMES:
+        assert "windows_driver" in path.read_text()
 
-    usb_readme, usb_readme_zh = (path.read_text(encoding="utf-8") for path in USB_READMES)
-    usb_readme_normalized = " ".join(usb_readme.split())
-    usb_readme_zh_normalized = " ".join(usb_readme_zh.split())
-    assert "ESP-IDF v5.5.5 and v6.0.2" in usb_readme
-    assert "GitHub Actions verifies compilation only; it does not verify hardware runtime." in usb_readme_normalized
-    assert "does not build the bundled firmware or ESP-Brookesia separately." in usb_readme_normalized
-    assert "ESP-IDF v5.5.5 和 v6.0.2" in usb_readme_zh
-    assert "GitHub Actions 仅验证编译，不验证硬件运行。" in usb_readme_zh_normalized
-    assert "不单独构建随附的 firmware 或 ESP-Brookesia。" in usb_readme_zh_normalized
-    assert "EK79007 version-gated API plus the IDF 6 allocator/DMA2D path" in usb_readme
-    assert "do not verify LCD runtime behavior" in usb_readme
-    assert "EK79007 版本守卫 API 与 IDF 6 分配器/DMA2D 路径" in usb_readme_zh
-    assert "不验证 LCD 运行行为" in usb_readme_zh
 
 def main() -> int:
     test_boundaries()

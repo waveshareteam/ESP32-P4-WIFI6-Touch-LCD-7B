@@ -1,0 +1,72 @@
+name: LCD-7B flasher and variant checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.inventory.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          python3 .github/scripts/check_public_repo.py
+          python3 .github/scripts/test_check_public_repo.py
+          python3 .github/scripts/test_package_firmware.py
+          python3 .github/scripts/test_review_boundaries.py
+          python3 examples/factory/components/Camera/config/validate_awb.py
+      - id: inventory
+        run: echo "matrix=$(pwsh -NoProfile -File .github/flasher/Flash-CI-Firmware.ps1 -Matrix)" >> "$GITHUB_OUTPUT"
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - shell: pwsh
+        run: |
+          ./.github/flasher/Flash-CI-Firmware.ps1 -SelfTest
+          ./.github/flasher/Flash-CI-Firmware.ps1 -ListOnly
+
+  # Shared CI covers defaults. Manual runs also produce the complete set of
+  # revision-checked, segmented ZIPs consumed by the Windows flasher.
+  variants:
+    needs: checks
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.checks.outputs.matrix) }}
+    container:
+      image: espressif/idf:${{ matrix.idf }}
+    steps:
+      - uses: actions/checkout@v7
+      - shell: bash
+        env:
+          PROJECT: ${{ matrix.project }}
+          BOARD: ${{ matrix.board }}
+          DEFAULTS: ${{ matrix.defaults }}
+          CONFIG: ${{ matrix.config }}
+          IDF: ${{ matrix.idf }}
+          PACKAGE_GIT_SHA: ${{ github.sha }}
+        run: |
+          set -eo pipefail
+          . "$IDF_PATH/export.sh"
+          python -m pip install --upgrade esp-bmgr-assist
+          export IDF_TARGET=esp32p4
+          idf.py -C "$PROJECT" bmgr -b "$BOARD"
+          export SDKCONFIG_DEFAULTS="${DEFAULTS:+$PWD/$PROJECT/$DEFAULTS;}$PWD/examples/config/esp32p4_rev3_x.defaults"
+          idf.py -C "$PROJECT" set-target esp32p4 build
+          cp "$PROJECT/sdkconfig" "$PROJECT/build/sdkconfig"
+          python .github/flasher/package_firmware.py --project "$PROJECT" --build-dir "$PROJECT/build" \
+            --framework-version "$IDF" --config-id "$CONFIG" --profile rev3_x --output-dir release-artifacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: release-artifacts/*.zip
+          if-no-files-found: error
+          retention-days: 14

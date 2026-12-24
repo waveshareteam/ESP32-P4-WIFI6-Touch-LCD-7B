@@ -1,75 +1,53 @@
 <div align="center">
   <h1>ESP32-P4-WIFI6-Touch-LCD-7B</h1>
-  <p><strong>7-inch 1024 × 600 touch display development board powered by ESP32-P4 and ESP32-C6</strong></p>
+  <p><strong>7-inch 1024 × 600 MIPI-DSI touch development board with ESP32-P4 and ESP32-C6</strong></p>
+  <p><strong>English</strong> | <a href="README_ZH.md">简体中文</a></p>
   <p>
-    <a href="https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-7B/actions/workflows/esp-idf-examples.yml"><img alt="ESP-IDF Examples" src="https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-7B/actions/workflows/esp-idf-examples.yml/badge.svg"></a>
+    <a href="https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-7B/actions/workflows/build.yml"><img alt="Build" src="https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-7B/actions/workflows/build.yml/badge.svg"></a>
+    <a href="https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-7B/releases/latest"><img alt="Latest Release" src="https://img.shields.io/github/v/release/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-7B"></a>
     <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-7B"></a>
   </p>
   <p>
-    <a href="README_ZH.md">中文</a> ·
-    <a href="https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-7b.htm">🌐 Product Page</a> ·
-    <a href="https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-7B">📚 Documentation</a> ·
-    <a href="examples/esp-idf/">🧩 ESP-IDF Examples</a> ·
-    <a href="examples/arduino/">🔧 Arduino Examples</a> ·
-    <a href="firmware/">📦 Firmware</a>
+    <a href="https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-7b.htm">🛒 Product</a> &middot;
+    <a href="https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-7B/releases/latest">📦 Firmware</a> &middot;
+    <a href="examples/esp-idf/">🧩 ESP-IDF</a> &middot;
+    <a href="examples/arduino/examples/">🔧 Arduino</a> &middot;
+    <a href="https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-7B/">📖 Documentation</a>
   </p>
-  <img src="assets/ESP32-P4-WIFI6-Touch-LCD-7B-details-1.jpg" alt="Waveshare ESP32-P4-WIFI6-Touch-LCD-7B" width="720">
+  <p><img src="docs/images/esp32-p4-wifi6-touch-lcd-7b.jpg" alt="ESP32-P4-WIFI6-Touch-LCD-7B development board" width="500"></p>
 </div>
 
 ---
 
 ## ✨ Overview
 
-This repository provides first-party ESP-IDF and Arduino examples, GitHub
-Actions validation, ESP-Brookesia firmware source, and a prebuilt factory
-firmware image for the Waveshare ESP32-P4-WIFI6-Touch-LCD-7B.
-
-The board combines the multimedia capabilities of ESP32-P4 with an ESP32-C6
-wireless coprocessor, a 7-inch capacitive touch display, camera and audio
-interfaces, USB, microSD, and industrial expansion interfaces. See the
-[product page](https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-7b.htm)
-for ordering information and the
-[official documentation](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-7B)
-for complete hardware and setup guidance.
-
-## 🖥️ Hardware Overview
+ESP32-P4 drives the display, camera and audio interfaces. The ESP32-C6 handles wireless connectivity over SDIO. Start with a board check or try the [Brookesia factory project](examples/factory/).
 
 | Feature | Device / interface |
 | --- | --- |
-| Main processor | ESP32-P4NRW32 with dual-core HP RISC-V processing up to 360 MHz and a low-power core |
-| Memory | 32 MB in-package PSRAM and 32 MB external NOR Flash |
-| Wireless | ESP32-C6-MINI-1 over SDIO, providing 2.4 GHz Wi-Fi 6 and Bluetooth 5 (LE) |
-| Display | 7-inch 1024 × 600 IPS touch display over MIPI-DSI |
-| Touch | GT911 capacitive controller with five-point touch |
-| Camera | MIPI-CSI (2-lane) connector; an OV5647 camera is available with the camera version |
-| Audio | ES8311 codec, ES7210 audio ADC, dual microphones, and speaker header |
-| Storage and expansion | microSD, USB 2.0 OTG HS, CAN/TWAI, RS485, I2C, UART, and GPIO |
-| Board support | Managed component: `waveshare/esp32_p4_wifi6_touch_lcd_7b` 3.0.1 |
-| ESP-IDF target | `esp32p4` |
+| MCU | ESP32-P4NRW32 |
+| Memory | 32 MB Flash, 32 MB PSRAM |
+| Display | 7-inch 1024 × 600 IPS, EK79007, MIPI-DSI |
+| Touch | GT911, five-point capacitive touch over I²C |
+| Wireless | ESP32-C6, 2.4 GHz Wi-Fi 6 and Bluetooth LE |
+| Media | Optional OV5647 camera, ES8311, ES7210 and dual microphones |
+| Expansion | microSD, USB 2.0 HS, CAN/TWAI and RS485 |
+| Board definition | `waveshare/waveshare_boards` 0.3.9, `esp32_p4_wifi6_touch_lcd_7b` |
 
-> [!NOTE]
-> Hardware pin assignments are maintained in the official product
-> documentation and board support package. This repository does not currently
-> include a local schematic copy.
+## 📦 Quick Start
 
-## 🚀 Quick Start
+1. Check the [silicon revision](docs/ESP32P4_REVISION_CONFIG.md). Default builds target Rev3.x.
+2. Download a matching example package ending in `-combined.zip` from [Releases](https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-7B/releases), if available.
+3. Extract it, install esptool with `python -m pip install esptool` and connect the board over USB.
+4. Run `flash_combined.bat PORT` on Windows or `./flash_combined.sh PORT` on Linux. Replace PORT with the board's serial port.
 
-Install ESP-IDF `v5.5.5`, then build the first-run board check:
+To restore the out-of-box demo, download the file containing `FactoryOnly` from [firmware](firmware/).
 
-```bash
-cd examples/esp-idf/00_board_check
-idf.py set-target esp32p4
-idf.py build
-idf.py -p PORT flash monitor
-```
+## 🧪 Examples
 
-Replace `PORT` with the board's serial port. After the board check succeeds,
-continue with the [Getting Started guide](docs/GETTING_STARTED.md) or choose an
-example from the table below.
+### ESP-IDF
 
-## 🧪 ESP-IDF Examples
-
-| Example | Focus |
+| Example | Main feature |
 | --- | --- |
 | [00_board_check](examples/esp-idf/00_board_check/) | First-run board, memory, and chip-revision checks |
 | [01_how_to_create_project](examples/esp-idf/01_how_to_create_project/) | Minimal project template |
@@ -90,107 +68,45 @@ example from the table below.
 | [17_system_monitor](examples/esp-idf/17_system_monitor/) | Serial system diagnostics |
 | [18_mp4_player](examples/esp-idf/18_mp4_player/) | MP4 or AVI playback from microSD |
 
-See the [complete example index](examples/README.md) for recommended learning
-order and hardware requirements.
+### Arduino
 
-## 🧪 Arduino Examples
-
-The [`examples/arduino/`](examples/arduino/) directory provides 12 Arduino-ESP32
-3.3.11 sketches for the 7B display, GT911 touch, ESP32-C6 Wi-Fi path, camera,
-microSD, audio, RS485, and CAN/TWAI. Select `ESP32P4 Dev Module`, enable PSRAM,
-and choose the Chip Variant that matches the ESP32-P4 silicon revision. CI uses
-the Rev3.x `postv3` variant by default. The Arduino integration does not assign
-GT911 INT or RST; it probes `0x5D` and then `0x14` and keeps touch input in
-polling mode. See the
-[Arduino example guide](examples/arduino/README.md) for menu settings, pin maps,
-and field-bus wiring requirements.
-
-## 📡 ESP32-P4 and ESP32-C6 Wireless
-
-ESP32-P4 does not contain an integrated radio. Wi-Fi and Bluetooth are provided
-by the ESP32-C6 coprocessor over SDIO using ESP-Hosted. Keep the ESP32-C6 slave
-firmware compatible with the `esp_hosted` and `esp_wifi_remote` versions
-declared by each wireless project before changing or reflashing the
-coprocessor.
-
-## ✅ Continuous Integration
-
-The [ESP-IDF examples workflow](https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-7B/actions/workflows/esp-idf-examples.yml)
-discovers first-party projects and builds them for `esp32p4`:
-
-| ESP-IDF version | Current coverage |
+| Example | Main feature |
 | --- | --- |
-| `v5.5.5` | All 18 included first-party examples |
-| `v6.0.2` | All 18 included first-party examples |
+| [01_HelloWorld](examples/arduino/examples/01_HelloWorld/) | Minimal Arduino_GFX EK79007 DSI display bring-up |
+| [02_AsciiTable](examples/arduino/examples/02_AsciiTable/) | Arduino_GFX capability and character table |
+| [03_Drawing_board](examples/arduino/examples/03_Drawing_board/) | GT911 five-point capacitive touch drawing |
+| [04_LVGLV9_Arduino](examples/arduino/examples/04_LVGLV9_Arduino/) | LVGL 9 widgets UI with touch input |
+| [05_GFX_ESPWiFiAnalyzer](examples/arduino/examples/05_GFX_ESPWiFiAnalyzer/) | Graphical Wi-Fi scan through the ESP32-C6 coprocessor |
+| [06_Camera_Preview](examples/arduino/examples/06_Camera_Preview/) | OV5647 MIPI-CSI camera preview on the display |
+| [07_Camera_ISP_Tuning](examples/arduino/examples/07_Camera_ISP_Tuning/) | Live preview with serial ISP/3A controls |
+| [08_SD_Card](examples/arduino/examples/08_SD_Card/) | microSD read/write over the SDIO slot |
+| [09_Audio_Playback](examples/arduino/examples/09_Audio_Playback/) | ES8311 speaker playback demo |
+| [10_Mic_Record](examples/arduino/examples/10_Mic_Record/) | ES7210 microphone capture demo |
+| [11_RS485_Echo](examples/arduino/examples/11_RS485_Echo/) | Onboard RS485 UART echo |
+| [12_TWAI_Transmit](examples/arduino/examples/12_TWAI_Transmit/) | CAN/TWAI frame transmit through the on-board TJA1051 |
 
-The [Arduino examples workflow](https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-7B/actions/workflows/arduino-examples.yml)
-compiles all 12 Arduino sketches with Arduino-ESP32 3.3.11 and the `postv3`
-Chip Variant. It is compile coverage only and does not publish firmware ZIPs.
+See the [Arduino guide](examples/arduino/) for board settings and [bundled libraries](examples/arduino/libraries/).
 
-The lightweight discovery job classifies the complete pull-request diff before
-starting expensive builds. Documentation-only and governance-only changes run
-the repository checks without building examples; direct source changes select
-the affected example, and shared CI or configuration changes select all 18.
-All 46 example builds default to the Rev3.x `rev3_x` silicon profile without
-multiplying the matrix. `firmware/brookesia` remains outside that matrix and is
-not currently built or packaged by GitHub Actions. See
-[Continuous Integration](docs/CI.md) for routing and dispatch options. CI is
-compile evidence only, not hardware/HIL validation; no local schematic is held
-in this repository and the online BSP/application glue boundary remains in use.
+## 🛠️ Development Environment
 
-## 📦 Firmware
+| Framework | Version | Examples |
+| --- | --- | ---: |
+| ESP-IDF | `v6.1.1` | 18 |
+| Arduino-ESP32 | `3.3.11` | 12 |
 
-The [`firmware/`](firmware/) directory keeps two different firmware surfaces:
+For an ESP-IDF build, follow the board selection commands in [00_board_check](examples/esp-idf/00_board_check/). The factory source also uses v6.1.1.
 
-- [`firmware/brookesia/`](firmware/brookesia/) is an inventoried delivery-source
-  project; it is not built by the default example CI.
-- `firmware/ESP32-P4-WIFI6-Touch-LCD-7B_FactoryOnly_20261105.bin` is the updated
-  prebuilt factory firmware image and is not a CI build output.
+## 📚 Resources
 
-The checked-in factory BIN has a SHA-256 integrity check. Firmware-source and
-binary updates require an explicitly scoped firmware-maintenance workflow. See
-[Firmware](firmware/README.md) for delivery and flashing boundaries.
+- [Board overview](docs/images/ESP32-P4-WIFI6-Touch-LCD-7B-details-1.jpg)
+- [Product page](https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-7b.htm)
+- [Wiki](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-7B/)
 
-## 🗂️ Repository Layout
+## 🤝 Support
 
-| Path | Purpose |
-| --- | --- |
-| [`examples/esp-idf/`](examples/esp-idf/) | First-party ESP-IDF projects |
-| [`examples/arduino/`](examples/arduino/) | Arduino sketches and bundled board libraries |
-| [`firmware/`](firmware/) | Brookesia source and prebuilt factory firmware |
-| [`config/`](config/) | Shared ESP32-P4 revision overlays |
-| [`docs/`](docs/) | Getting-started, CI, structure, and revision notes |
-| [`assets/`](assets/) | Product images used by repository documentation |
-| [`.github/`](.github/) | CI workflows and repository checks |
-
-Use lowercase `examples/esp-idf/` and `examples/arduino/` paths. Generated
-build outputs such as `build/`, `managed_components/`, `dependencies.lock`, and
-local `sdkconfig` files are intentionally ignored.
-
-## 📚 Documentation
-
-- [Official Product Documentation](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-7B)
-- [Getting Started](docs/GETTING_STARTED.md)
-- [Examples](examples/README.md)
-- [Arduino Examples](examples/arduino/README.md)
-- [Example Guide](docs/EXAMPLES_GUIDE.md)
-- [Firmware](firmware/README.md)
-- [Continuous Integration](docs/CI.md)
-- [Project Structure](docs/PROJECT_STRUCTURE.md)
-- [ESP32-P4 Revision Configuration](docs/ESP32P4_REVISION_CONFIG.md)
-
-## 🤝 Support and Contributions
-
-Contributions and reproducible issue reports are welcome. Include the board
-version, example path, ESP-IDF version, reproduction steps, expected behavior,
-actual behavior, and relevant serial logs.
-
-- [Contribution Guide](CONTRIBUTING.md)
-- [Support Guide](SUPPORT.md)
-- [Open an Issue](https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-7B/issues/new)
-- [Technical Support](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-7B/Technical-Support/)
+- Example or repository problem: [open an issue](https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-7B/issues/new/choose).
+- Product usage, hardware or order questions: [Waveshare support](https://service.waveshare.com/).
 
 ## 📄 License
 
-This repository is licensed under the Apache License 2.0. See
-[LICENSE](LICENSE).
+Apache License 2.0. See [LICENSE](LICENSE).

@@ -54,7 +54,7 @@ dist/
 .env.*
 
 # Firmware binaries and archives generated locally
-firmware/brookesia/spiffs/xiaozhi/font.bin
+examples/factory/spiffs/xiaozhi/font.bin
 *.elf
 *.map
 *.uf2
@@ -63,5 +63,19 @@ firmware/brookesia/spiffs/xiaozhi/font.bin
 *.tar
 *.tar.gz
 
-# Prebuilt factory firmware packages
-!firmware/factory_firmware/**/*.zip
+**/managed_components
+**/components/gen_bmgr_codes/
+release-artifacts/
+release-downloads/
+release-dist/
+
+# Local AI coding agent state
+.claude/
+.cursor/
+.codex/
+.gemini/
+.windsurf/
+.continue/
+.roo/
+.cline/
+.aider*

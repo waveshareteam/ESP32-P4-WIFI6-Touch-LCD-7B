@@ -1,43 +1,30 @@
-# FreeRTOS 任务
+# 16_freertos_tasks
 
-[English](README.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-这是一个适合初学者的 FreeRTOS 示例，包含两个任务和一个队列。
+## 功能
 
-它适合作为 `00_board_check` 和 `02_hello_world` 之后的下一步，因为它展示了多数
-实际 ESP-IDF 应用都会使用的任务模型。
+通过队列在 FreeRTOS 任务之间传递带序号的消息。
 
-## 难度
+## 硬件需求
 
-入门到中级。
+ESP32-P4-WIFI6-Touch-LCD-7B 开发板和 USB 数据线。
 
-## 硬件要求
+## 怎么运行
 
-- 一块 ESP32-P4 开发板。
-- USB 线。
-
-不需要外接外设。
-
-## 构建和烧录
+在本目录激活 ESP-IDF v6.1.1 环境。
 
 ```bash
-cd examples/esp-idf/16_freertos_tasks
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
 idf.py set-target esp32p4
-idf.py build
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-## 预期输出
+## 预期现象
 
-生产者任务每秒发送一条消息。消费者任务接收并打印它：
+生产者和消费者打印相同的消息序号。
 
-```text
-producer sent message 0
-consumer received message 0 at 1234 ms
-```
+## 常见问题
 
-## 可复用内容
-
-- 使用 `xTaskCreate()` 创建任务。
-- 使用 `xQueueCreate()`、`xQueueSend()` 和 `xQueueReceive()` 进行任务间通信。
-- 使用 `vTaskDelay()` 执行周期性工作。
+暂无。

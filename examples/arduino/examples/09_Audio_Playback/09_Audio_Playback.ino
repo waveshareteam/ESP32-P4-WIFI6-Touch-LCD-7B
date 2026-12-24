@@ -9,16 +9,11 @@
  * LRCK=GPIO10, DOUT=GPIO9. Speaker amp: GPIO53 (high = on).
  */
 #include <Arduino.h>
+#include <lcd7b_pins.h>
 #include <Wire.h>
 #include <driver/i2s.h>
 #include "esp_check.h"
 #include "es8311.h"
-
-#define PIN_POWER_AMP 53
-#define PIN_I2S_MCLK  13
-#define PIN_I2S_BCLK  12
-#define PIN_I2S_LRCK  10
-#define PIN_I2S_DOUT  9
 
 #define SAMPLE_RATE      16000
 #define TONE_FRAME       64
@@ -86,9 +81,9 @@ void setup() {
   Serial.begin(115200);
   delay(200);
 
-  pinMode(PIN_POWER_AMP, OUTPUT);
-  digitalWrite(PIN_POWER_AMP, HIGH);
-  Wire.begin(7, 8, 100000);
+  pinMode(lcd7b::amp_enable, OUTPUT);
+  digitalWrite(lcd7b::amp_enable, HIGH);
+  Wire.begin(lcd7b::sda, lcd7b::scl, 100000);
 
   i2s_config_t i2s_config = {
     .mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_TX),
@@ -106,10 +101,10 @@ void setup() {
     .bits_per_chan = I2S_BITS_PER_CHAN_16BIT,
   };
   i2s_pin_config_t pin_config = {
-    .mck_io_num = PIN_I2S_MCLK,
-    .bck_io_num = PIN_I2S_BCLK,
-    .ws_io_num = PIN_I2S_LRCK,
-    .data_out_num = PIN_I2S_DOUT,
+    .mck_io_num = lcd7b::mclk,
+    .bck_io_num = lcd7b::bclk,
+    .ws_io_num = lcd7b::lrck,
+    .data_out_num = lcd7b::dout,
     .data_in_num = -1,
   };
   esp_err_t ret = i2s_driver_install(I2S_CH, &i2s_config, 0, NULL);

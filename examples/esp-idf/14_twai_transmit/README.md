@@ -1,36 +1,30 @@
-# TWAI Transmit
+# 14_twai_transmit
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-TWAI/CAN transmit example for CAN bus validation.
+## What It Does
 
-The example configures ESP-IDF's TWAI driver and transmits through the board's
-on-board TJA1051 CAN transceiver.
+Transmits CAN frames through the on-board TJA1051 at 500 kbit/s.
 
 ## Hardware Required
 
-- ESP32-P4-WIFI6-Touch-LCD-7B board.
-- USB cable for flashing and serial monitor.
-- CAN bus wiring with appropriate termination.
-- Another node or analyzer to acknowledge and receive frames.
+ESP32-P4-WIFI6-Touch-LCD-7B board and USB data cable, plus a terminated CAN bus with a second active node.
 
-## Build and Flash
+## How to Run
+
+Activate ESP-IDF v6.1.1 in this directory.
 
 ```bash
-cd examples/esp-idf/14_twai_transmit
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
 idf.py set-target esp32p4
-idf.py build
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-## Configuration
+## Expected Result
 
-Default pins are configured in `main/Kconfig.projbuild`:
+The peer receives frames and the monitor reports transmission and error counts.
 
-| Signal | Default GPIO |
-| --- | --- |
-| TX | GPIO22 |
-| RX | GPIO21 |
+## Troubleshooting
 
-The defaults route directly to the on-board transceiver. Run `idf.py menuconfig`
-only if the hardware routing has been modified.
+Check termination and ensure another active node acknowledges frames.

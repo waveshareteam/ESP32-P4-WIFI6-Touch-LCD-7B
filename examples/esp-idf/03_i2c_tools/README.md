@@ -1,35 +1,30 @@
-# I2C Tools
+# 03_i2c_tools
 
-[简体中文](README_ZH.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-Interactive I2C command-line tools for board bring-up and peripheral debugging.
+## What It Does
 
-Use this example to scan I2C devices and read or write registers while checking
-touch, audio, sensors, or expansion hardware.
+Scans I²C devices and reads or writes registers from the console.
 
 ## Hardware Required
 
-- ESP32-P4-WIFI6-Touch-LCD-7B board.
-- USB cable for flashing and serial monitor.
-- Optional I2C device connected to the configured SDA/SCL pins.
+ESP32-P4-WIFI6-Touch-LCD-7B board and USB data cable.
 
-## Build and Flash
+## How to Run
+
+Activate ESP-IDF v6.1.1 in this directory.
 
 ```bash
-cd examples/esp-idf/03_i2c_tools
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
 idf.py set-target esp32p4
-idf.py build
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-## Configuration
+## Expected Result
 
-The default I2C pins are configured in `main/Kconfig.projbuild`:
+Run i2cdetect at the i2c-tools> prompt to list responding addresses.
 
-| Signal | Default GPIO |
-| --- | --- |
-| SDA | GPIO7 |
-| SCL | GPIO8 |
+## Troubleshooting
 
-Run `idf.py menuconfig` and edit `Example Configuration` if your hardware uses a
-different I2C bus.
+The default bus uses SDA 7 and SCL 8 with internal pull-ups disabled.

@@ -1,27 +1,30 @@
-# Hello World
+# 02_hello_world
 
-[English](README.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-这是面向 ESP32-P4 的经典 ESP-IDF hello world 示例。
+## 功能
 
-应用会打印芯片信息、Flash 容量和堆信息，并在短暂倒计时后重启。
+打印芯片信息，倒计时结束后重启。
 
-## 硬件要求
+## 硬件需求
 
-- ESP32-P4-WIFI6-Touch-LCD-7B 开发板。
-- 用于烧录和串口监视器的 USB 线。
+ESP32-P4-WIFI6-Touch-LCD-7B 开发板和 USB 数据线。
 
-## 构建和烧录
+## 怎么运行
+
+在本目录激活 ESP-IDF v6.1.1 环境。
 
 ```bash
-cd examples/esp-idf/02_hello_world
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
 idf.py set-target esp32p4
-idf.py build
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-请将 `PORT` 替换为开发板对应的串口。
+## 预期现象
 
-## 预期输出
+串口显示问候语、Flash 容量和十秒倒计时。
 
-串口监视器应输出 `Hello world!`、ESP32-P4 芯片信息、Flash 容量、堆大小和重启倒计时。
+## 常见问题
+
+程序会主动重启。

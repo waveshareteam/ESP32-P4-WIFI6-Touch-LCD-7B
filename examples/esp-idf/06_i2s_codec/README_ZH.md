@@ -1,37 +1,30 @@
-# I2S Codec
+# 06_i2s_codec
 
-[English](README.md)
+[English](README.md) | [简体中文](README_ZH.md)
 
-面向开发板扬声器和麦克风链路的音频 codec 示例。
+## 功能
 
-示例通过管理型开发板 BSP 和 `esp_codec_dev` 使用板载 ES8311 扬声器与 ES7210
-麦克风链路。默认模式播放示例 PCM；可在 menuconfig 中选择麦克风到扬声器的回声模式。
+通过 ES8311 播放内置 PCM，或回放 ES7210 麦克风输入。
 
-## 硬件要求
+## 硬件需求
 
-- ESP32-P4-WIFI6-Touch-LCD-7B 开发板。
-- 用于烧录和串口监视器的 USB 线。
-- 连接到板载 codec 的扬声器或音频输出链路。
+ESP32-P4-WIFI6-Touch-LCD-7B 开发板和 USB 数据线，另需外接扬声器。
 
-## 构建和烧录
+## 怎么运行
+
+在本目录激活 ESP-IDF v6.1.1 环境。
 
 ```bash
-cd examples/esp-idf/06_i2s_codec
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_7b
 idf.py set-target esp32p4
-idf.py build
-idf.py -p PORT flash monitor
+idf.py build flash monitor
 ```
 
-## 配置
+## 预期现象
 
-常用 menuconfig 选项：
+默认循环播放音乐，回声模式下可听到麦克风采集的声音。
 
-| 选项 | 用途 |
-| --- | --- |
-| `CONFIG_EXAMPLE_VOICE_VOLUME` | 播放音量 |
-| `CONFIG_EXAMPLE_MODE_MUSIC` | 播放内嵌 PCM 示例 |
-| `CONFIG_EXAMPLE_MODE_ECHO` | 将麦克风输入回放到扬声器 |
-| `CONFIG_EXAMPLE_MIC_GAIN_DB` | 回声模式的麦克风增益 |
+## 常见问题
 
-CI 使用 ESP-IDF v5.5.5 和 v6.0.2，并基于管理型 BSP 3.0.1 编译本示例。
-编译不代表已在硬件上验证音频运行行为。
+在 Example Configuration 中切换模式并调节音量。扬声器远离麦克风可减少啸叫。
